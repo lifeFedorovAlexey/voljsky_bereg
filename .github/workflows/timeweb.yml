@@ -1,0 +1,101 @@
+name: Ienevo · Timeweb Cloud
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ienevo-timeweb
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ienevo_ci
+          POSTGRES_USER: builder
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U builder -d ienevo_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://builder:local-ci@127.0.0.1:5432/ienevo_ci
+      PAYLOAD_SECRET: temporary-ci-only-for-an-isolated-database
+      CRON_SECRET: temporary-ci-only-cron
+      PREVIEW_SECRET: temporary-ci-only-preview
+      NEXT_PUBLIC_SERVER_URL: https://ienevo-bereg.ru
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run generate:types
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Package and boot a clean copy of all five pages
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash ops/verify-release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ienevo-${{ github.run_id }}
+          path: ienevo.tar.gz
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && vars.IENEVO_TIMEWEB_ENABLED == 'true'
+    environment:
+      name: ienevo-timeweb
+      url: https://ienevo-bereg.ru
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ienevo-${{ github.run_id }}
+      - name: Activate the verified release on Timeweb
+        env:
+          HOST: ${{ vars.IENEVO_TIMEWEB_IP }}
+          HOST_KEY: ${{ vars.IENEVO_TIMEWEB_HOST_KEY }}
+          DEPLOY_KEY: ${{ secrets.IENEVO_TIMEWEB_DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          [[ "$HOST" =~ ^[0-9]+(\.[0-9]+){3}$ ]]
+          [[ "$HOST_KEY" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+$ ]]
+          test -n "$DEPLOY_KEY"
+          umask 077
+          keydir="$(mktemp -d)"
+          trap 'rm -f "$keydir/id" "$keydir/hosts"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$keydir/id"
+          unset DEPLOY_KEY
+          printf '%s %s\n' "$HOST" "$HOST_KEY" > "$keydir/hosts"
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keydir/hosts" \
+            -i "$keydir/id" "ienevo-deploy@$HOST" "$GITHUB_SHA" < ienevo.tar.gz
+      - name: Check public HTTPS
+        run: |
+          for path in / /stays /banya /contacts /activities; do
+            curl -fsS --max-time 20 --retry 3 "https://ienevo-bereg.ru$path" -o /dev/null
+          done
