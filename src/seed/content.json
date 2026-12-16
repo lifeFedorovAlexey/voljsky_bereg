@@ -38,8 +38,8 @@
           "eyebrow": null,
           "title": "Иенево на карте",
           "description": null,
-          "latitude": 56.818252,
-          "longitude": 36.005132,
+          "latitude": 56.820335,
+          "longitude": 36.004126,
           "address": "Иенево, Тверская область",
           "blockName": null,
           "blockType": "locationMap"
@@ -201,8 +201,8 @@
           "eyebrow": "Как добраться",
           "title": "Иенево на карте",
           "description": null,
-          "latitude": 56.818252,
-          "longitude": 36.005132,
+          "latitude": 56.820335,
+          "longitude": 36.004126,
           "address": "Иенево, Тверская область",
           "blockName": null,
           "blockType": "locationMap"
