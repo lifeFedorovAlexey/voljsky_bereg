@@ -11,6 +11,7 @@ import React, { cache } from 'react'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 
 import { generateMeta } from '@/utilities/generateMeta'
+import { SiteStructuredData } from '@/components/SiteStructuredData'
 import { retiredSalesSlug } from '@/utilities/retiredSalesPage'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
@@ -74,6 +75,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   return (
     <main>
       <PageClient />
+      {decodedSlug === 'home' && !draft && <SiteStructuredData page={page} />}
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 
