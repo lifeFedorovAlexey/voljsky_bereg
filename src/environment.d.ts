@@ -1,3 +1,5 @@
+import 'next/image-types/global'
+
 declare global {
   namespace NodeJS {
     interface ProcessEnv {

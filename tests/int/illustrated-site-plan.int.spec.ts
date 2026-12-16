@@ -9,14 +9,14 @@ afterEach(cleanup)
 describe('illustrated site plan', () => {
   it('opens objects, filters categories, and closes with Escape without suggesting invented availability', () => {
     render(React.createElement(IllustratedSitePlan))
-    fireEvent.click(screen.getByRole('button', { name: 'Дом 01', exact: true }))
+    fireEvent.click(screen.getByRole('button', { name: 'Дом 01' }))
     expect(screen.getByRole('heading', { name: 'Дом 01' })).toBeTruthy()
     expect(screen.queryByText('Доступен для бронирования')).toBeNull()
     expect(screen.queryByRole('link', { name: /Забронировать/ })).toBeNull()
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('heading', { name: 'Дом 01' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Причалы', exact: true }))
-    expect(screen.queryByRole('button', { name: 'Дом 01', exact: true })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Причалы' }))
+    expect(screen.queryByRole('button', { name: 'Дом 01' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Тихий причал' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Вся территория' }))
     expect(screen.getByRole('button', { name: 'Дом 12' })).toBeTruthy()
@@ -41,7 +41,7 @@ describe('illustrated site plan', () => {
     const { rerender } = render(
       React.createElement(IllustratedSitePlan, { value: { objects: [record] } }),
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Дом 01', exact: true }))
+    fireEvent.click(screen.getByRole('button', { name: 'Дом 01' }))
     expect(screen.getByText('Забронирован')).toBeTruthy()
     expect(screen.queryByRole('link', { name: /Забронировать/ })).toBeNull()
     rerender(
@@ -52,7 +52,7 @@ describe('illustrated site plan', () => {
     expect(screen.getByRole('link', { name: /Забронировать/ }).getAttribute('href')).toBe(
       'https://n123.yclients.com/',
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Дом 02', exact: true }))
+    fireEvent.click(screen.getByRole('button', { name: 'Дом 02' }))
     expect(screen.queryByRole('link', { name: /Забронировать/ })).toBeNull()
   })
 })

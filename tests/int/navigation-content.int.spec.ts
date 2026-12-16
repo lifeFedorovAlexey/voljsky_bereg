@@ -45,7 +45,7 @@ describe('public content navigation', () => {
     const contacts = content.pages.find((page) => page.slug === 'contacts')
 
     expect(hero?.buttons).toEqual([expect.objectContaining({ url: '/banya' })])
-    expect(waterside?.items).toEqual([
+    expect(waterside && 'items' in waterside ? waterside.items : undefined).toEqual([
       expect.objectContaining({ title: 'Причал на Волге', url: '/contacts#location' }),
       expect.objectContaining({ title: 'Летняя терраса с шезлонгами', url: null }),
     ])
