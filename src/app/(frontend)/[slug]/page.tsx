@@ -71,7 +71,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   return (
     <main>
       <PageClient />
-      {decodedSlug === 'home' && !draft && <SiteStructuredData page={page} />}
+      {decodedSlug === 'home' && !draft && <SiteStructuredData image={page.meta?.image} />}
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 

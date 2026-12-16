@@ -1,8 +1,8 @@
-import type { Page } from '@/payload-types'
+import type { Media } from '@/payload-types'
 import { getImageURL } from '@/utilities/generateMeta'
 import { getServerSideURL } from '@/utilities/getURL'
 
-export function SiteStructuredData({ page }: { page: Page }) {
+export function SiteStructuredData({ image }: { image?: Media | number | null }) {
   const url = new URL('/', getServerSideURL()).href
   const name = 'Иенево. Берег'
   const businessId = `${url}#lodging`
@@ -21,7 +21,7 @@ export function SiteStructuredData({ page }: { page: Page }) {
         '@id': businessId,
         name,
         url,
-        image: getImageURL(page.meta?.image),
+        image: getImageURL(image),
         sameAs: 'https://vk.ru/ienevo_bereg',
         address: {
           '@type': 'PostalAddress',
