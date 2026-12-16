@@ -37,7 +37,7 @@ export async function Footer() {
           </nav>
           <div className="vb-footer__links">
             <Link href="/contacts#location">Иенево на карте</Link>
-            <a href="https://vk.ru/club244296857">ВКонтакте</a>
+            <a href="https://vk.ru/ienevo_bereg">ВКонтакте</a>
           </div>
         </div>
       </div>
