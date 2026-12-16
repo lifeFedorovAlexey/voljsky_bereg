@@ -17,19 +17,12 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_DB: ienevo_ci
-          POSTGRES_USER: builder
-          POSTGRES_PASSWORD: local-ci
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U builder -d ienevo_ci"
-          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://builder:local-ci@127.0.0.1:5432/ienevo_ci
+      PGHOST: 127.0.0.1
+      PGPORT: '55432'
+      PGUSER: builder
+      PGPASSWORD: local-ci
+      DATABASE_URL: postgresql://builder:local-ci@127.0.0.1:55432/ienevo_ci
       PAYLOAD_SECRET: temporary-ci-only-for-an-isolated-database
       CRON_SECRET: temporary-ci-only-cron
       PREVIEW_SECRET: temporary-ci-only-preview
@@ -39,6 +32,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Start isolated PostgreSQL 16 on the GitHub runner
+        run: |
+          set -euo pipefail
+          pg_bin=/usr/lib/postgresql/16/bin
+          export PATH="$pg_bin:$PATH"
+          echo "$pg_bin" >> "$GITHUB_PATH"
+          data="$RUNNER_TEMP/ienevo-postgres"
+          initdb -D "$data" -U "$PGUSER" --encoding=UTF8 --locale=C.UTF-8 \
+            --auth-local=trust --auth-host=scram-sha-256 --pwfile=<(printf '%s\n' "$PGPASSWORD")
+          pg_ctl -D "$data" -l "$RUNNER_TEMP/postgres.log" \
+            -o "-h $PGHOST -p $PGPORT -k $data" -w start
+          createdb ienevo_ci
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -50,9 +55,14 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Package and boot a clean copy of all five pages
-        env:
-          PG_CONTAINER: ${{ job.services.postgres.id }}
         run: bash ops/verify-release.sh
+      - name: Stop the temporary PostgreSQL cluster
+        if: always()
+        run: |
+          data="$RUNNER_TEMP/ienevo-postgres"
+          if [[ -f "$data/postmaster.pid" ]]; then
+            /usr/lib/postgresql/16/bin/pg_ctl -D "$data" -m fast -w stop
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ienevo-${{ github.run_id }}

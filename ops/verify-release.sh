@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-: "${PG_CONTAINER:?PostgreSQL service is required}"
 : "${RUNNER_TEMP:?Run in CI}"
+[[ "$PGHOST" == 127.0.0.1 && "$PGPORT" == 55432 && "$PGUSER" == builder ]]
 for script in ops/*.sh; do bash -n "$script"; done
 bundle=$(mktemp -d "$RUNNER_TEMP/ienevo-release.XXXXXXXX")
 cp -a .next/standalone/{server.js,package.json,node_modules,.next} "$bundle/"
@@ -12,8 +12,7 @@ git archive HEAD -- public | tar -xf - -C "$bundle"
 cp public/robots.txt public/sitemap*.xml "$bundle/public/"
 mkdir -p "$bundle/photo-source/site/curated"
 cp photo-source/site/curated/*.webp "$bundle/photo-source/site/curated/"
-pg() { docker exec -i "$PG_CONTAINER" "$@"; }
-pg pg_dump -U builder -d ienevo_ci --schema-only --no-owner --no-privileges > "$bundle/initial.sql"
+pg_dump -U builder -d ienevo_ci --schema-only --no-owner --no-privileges > "$bundle/initial.sql"
 grep -q 'CREATE TABLE public.pages ' "$bundle/initial.sql"
 blocked=$(find "$bundle" -not -path '*/node_modules/*' \( -name '*.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' -o -name '*.docx' -o -name '*.pdf' -o -path "$bundle/public/media" -o -name raw \) -print -quit)
 if [[ -n "$blocked" ]]; then
@@ -23,8 +22,8 @@ fi
 tar -czf ienevo.tar.gz -C "$bundle" .
 
 # Only the schema is carried across. Recreate all content from the packaged seed.
-pg createdb -U builder ienevo_smoke
-pg psql -q -X -U builder -v ON_ERROR_STOP=1 -1 -d ienevo_smoke < "$bundle/initial.sql"
+createdb -U builder ienevo_smoke
+psql -q -X -U builder -v ON_ERROR_STOP=1 -1 -d ienevo_smoke < "$bundle/initial.sql"
 cd "$bundle"
 export DATABASE_URL="${DATABASE_URL%/*}/ienevo_smoke"
 export BOOTSTRAP_SEED_SECRET="$(openssl rand -hex 32)"
