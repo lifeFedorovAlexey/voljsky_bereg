@@ -4,7 +4,7 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import { draftMode } from 'next/headers'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import React, { cache } from 'react'
 
 
@@ -55,10 +55,6 @@ export default async function Page({ params: paramsPromise }: Args) {
   const url = '/' + decodedSlug
 
   if (decodedSlug === retiredSalesSlug) notFound()
-
-  if (decodedSlug === 'about' || decodedSlug === 'territory') {
-    redirect('/activities')
-  }
 
   const page: RequiredDataFromCollectionSlug<'pages'> | null = await queryPageBySlug({
     slug: decodedSlug,

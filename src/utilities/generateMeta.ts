@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import type { Media, Page, Post, Config } from '../payload-types'
 
 import { mergeOpenGraph } from './mergeOpenGraph'
-import { getServerSideURL } from './getURL'
+import { getContentURL, getServerSideURL } from './getURL'
 
 const pageDefaults = new Map([
   ['home', {
@@ -42,9 +42,7 @@ export const generateMeta = async (args: {
 
   const isPost = collection === 'posts'
   const defaults = isPost ? undefined : pageDefaults.get(doc.slug)
-  const slug = encodeURIComponent(doc.slug)
-  const path = isPost ? `/posts/${slug}` : slug === 'home' ? '/' : `/${slug}`
-  const canonical = new URL(path, getServerSideURL()).href
+  const canonical = getContentURL(collection, doc.slug)
   const description = doc.meta?.description?.trim() || defaults?.description
   const ogImage = getImageURL(doc.meta?.image)
 

@@ -9,6 +9,12 @@ export const getServerSideURL = () => {
   )
 }
 
+export function getContentURL(collection: 'pages' | 'posts', slug: string) {
+  const segment = encodeURIComponent(slug)
+  const path = collection === 'posts' ? `/posts/${segment}` : slug === 'home' ? '/' : `/${segment}`
+  return new URL(path, getServerSideURL()).href
+}
+
 export const getClientSideURL = () => {
   if (canUseDOM) {
     const protocol = window.location.protocol
