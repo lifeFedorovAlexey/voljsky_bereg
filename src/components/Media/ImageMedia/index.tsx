@@ -10,6 +10,7 @@ import type { Props as MediaProps } from '../types'
 
 import { cssVariables } from '@/cssVariables'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { getEditorialPhoto } from './editorialPhotos'
 
 const { breakpoints } = cssVariables
 
@@ -66,13 +67,14 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
   if (!src && resource && typeof resource === 'object') {
     const { alt: altFromResource, height: fullHeight, url, width: fullWidth } = resource
 
-    width = fullWidth!
-    height = fullHeight!
+    const editorialPhoto = getEditorialPhoto(resource.filename)
+    width = editorialPhoto?.width ?? fullWidth ?? undefined
+    height = editorialPhoto?.height ?? fullHeight ?? undefined
     alt = altFromResource || ''
 
     const cacheTag = resource.updatedAt
 
-    src = getMediaUrl(url, cacheTag)
+    src = editorialPhoto ?? getMediaUrl(url, cacheTag)
   }
 
   const loading = loadingFromProps || (!priority ? 'lazy' : undefined)

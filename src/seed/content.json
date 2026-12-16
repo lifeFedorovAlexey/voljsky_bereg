@@ -1,130 +1,113 @@
 {
   "pages": [
     {
-      "title": "Контакты",
+      "title": "Контакты и маршрут — Иенево. Берег",
       "slug": "contacts",
       "layout": [
         {
-          "anchor": null,
+          "anchor": "contacts",
           "theme": "dark",
-          "eyebrow": "Контакты",
-          "title": "Давайте спланируем ваш отдых",
-          "description": "Напишите или позвоните — ответим на вопросы и поможем выбрать размещение.",
-          "image": "@media:ienevoRiverPier",
-          "overlay": 43,
+          "eyebrow": null,
+          "title": "Как добраться",
+          "description": "Иенево, Тверская область",
+          "image": null,
+          "season": null,
+          "composition": "full",
+          "height": "compact",
+          "overlay": 0,
           "blockName": null,
-          "buttons": [],
+          "buttons": [
+            {
+              "label": "+7 (930) 165‑13‑29",
+              "url": "tel:+79301651329",
+              "variant": "link",
+              "newTab": false
+            },
+            {
+              "label": "Забронировать",
+              "url": "#booking",
+              "variant": "link",
+              "newTab": false
+            }
+          ],
           "blockType": "siteHero"
         },
         {
-          "anchor": null,
+          "anchor": "location",
           "theme": "light",
           "eyebrow": null,
-          "title": "Связаться с нами",
-          "description": "Позвоните — ответим на вопросы о территории и поможем спланировать поездку.",
-          "address": "Иенево, берег Волги",
-          "phone": "+7 (930) 165-13-29",
-          "email": null,
-          "workingHours": null,
-          "mapEmbedUrl": null,
+          "title": "Иенево на карте",
+          "description": null,
+          "latitude": 56.818252,
+          "longitude": 36.005132,
+          "address": "Иенево, Тверская область",
           "blockName": null,
-          "messengers": [],
-          "blockType": "contacts"
+          "blockType": "locationMap"
         },
         {
-          "anchor": null,
+          "anchor": "arrival-guide",
           "theme": "light",
           "eyebrow": null,
-          "title": "Что говорят гости",
-          "description": null,
+          "title": "Как выглядит въезд",
+          "description": "Ищите вывеску «Иенево. Берег» на въездной арке.",
+          "image": "@media:winterArrival",
+          "imagePosition": "left",
+          "body": null,
+          "buttons": [],
           "blockName": null,
-          "items": [
-            {
-              "avatar": null,
-              "author": "Анна и Михаил",
-              "text": "Редкий случай, когда фотографии не передают всей тишины и красоты места.",
-              "rating": 5
-            },
-            {
-              "avatar": null,
-              "author": "Семья Орловых",
-              "text": "Детям было чем заняться, а взрослым наконец удалось выдохнуть.",
-              "rating": 5
-            }
-          ],
-          "blockType": "testimonials"
+          "blockType": "splitContent"
         },
         {
           "anchor": "booking",
-          "theme": "sand",
-          "eyebrow": "Онлайн-запись",
-          "title": "Выберите удобное время отдыха",
-          "description": "Бронирование откроется в официальной форме YCLIENTS.",
+          "theme": "light",
+          "eyebrow": null,
+          "title": "Бронирование",
+          "description": null,
           "yclientsUrl": "https://n2494653.yclients.com",
-          "buttonLabel": "Забронировать",
           "fallbackText": "Онлайн-запись подключается. Позвоните нам — поможем подобрать даты.",
           "image": null,
           "blockName": null,
+          "buttonLabel": "Забронировать",
           "blockType": "booking"
         }
       ],
       "meta": {
         "title": null,
-        "image": null,
+        "image": "@media:winterArrival",
         "description": null
       }
     },
     {
-      "title": "О нас",
+      "title": "Об Иенево. Берег",
       "slug": "about",
       "layout": [
         {
           "anchor": null,
           "theme": "dark",
-          "eyebrow": "О нас",
-          "title": "Место с уважением к природе и вашему времени",
-          "description": "Мы создаём не курорт с шумной программой, а понятное пространство для настоящего отдыха.",
-          "image": "@media:ienevoRiverTerritory",
-          "overlay": 43,
+          "eyebrow": null,
+          "title": "Иенево. Берег",
+          "description": "Домики и баня на берегу Волги.",
+          "image": "@media:winterTerrace",
+          "season": null,
+          "composition": "split",
+          "height": "compact",
+          "overlay": 0,
           "blockName": null,
           "buttons": [],
           "blockType": "siteHero"
         },
         {
           "anchor": null,
-          "theme": "sand",
-          "eyebrow": null,
-          "title": "Главное здесь — ощущение места",
-          "description": "Архитектура не спорит с ландшафтом, маршруты ведут к воде, а сервис остаётся внимательным и ненавязчивым.",
-          "image": "@media:ienevoEntrance",
-          "imagePosition": "right",
-          "body": null,
-          "blockName": null,
-          "buttons": [],
-          "blockType": "splitContent"
-        },
-        {
-          "anchor": null,
           "theme": "light",
           "eyebrow": null,
-          "title": "Что говорят гости",
-          "description": null,
+          "title": "Зимняя территория",
+          "description": "Общий вид места и банной беседки.",
+          "image": "@media:winterTerrace",
+          "imagePosition": "right",
+          "body": null,
+          "buttons": [],
           "blockName": null,
-          "items": [
-            {
-              "avatar": null,
-              "author": "Анна и Михаил",
-              "text": "Редкий случай, когда фотографии не передают всей тишины и красоты места.",
-              "rating": 5
-            },
-            {
-              "avatar": null,
-              "author": "Семья Орловых",
-              "text": "Детям было чем заняться, а взрослым наконец удалось выдохнуть.",
-              "rating": 5
-            }
-          ],
-          "blockType": "testimonials"
+          "blockType": "splitContent"
         }
       ],
       "meta": {
@@ -134,180 +117,93 @@
       }
     },
     {
-      "title": "Отдых и активности",
+      "title": "Отдых у Волги — Иенево. Берег",
       "slug": "activities",
       "layout": [
         {
-          "anchor": null,
-          "theme": "dark",
-          "eyebrow": "Впечатления",
-          "title": "День складывается так, как хочется вам",
-          "description": "Спокойно у воды или активно на маршруте — выбирайте своё.",
-          "image": "@media:ienevoRiverPier",
-          "overlay": 43,
-          "blockName": null,
-          "buttons": [],
-          "blockType": "siteHero"
-        },
-        {
-          "anchor": null,
+          "anchor": "activities-hero",
           "theme": "light",
           "eyebrow": null,
-          "title": "Чем заняться",
+          "title": "Чем заняться в Иенево",
           "description": null,
-          "blockName": null,
-          "items": [
-            {
-              "image": "@media:ienevoRiverPier",
-              "title": "Прогулка вдоль Волги",
-              "text": "Маршрут для тихого утра и золотого часа."
-            },
-            {
-              "image": "@media:eveningFire",
-              "title": "Вечер у огня",
-              "text": "Место для ужина, разговоров и звёздного неба."
-            },
-            {
-              "image": "@media:stayHouse",
-              "title": "Банный день",
-              "text": "Тёплый сценарий отдыха в любую погоду."
-            }
-          ],
-          "blockType": "activities"
-        },
-        {
-          "anchor": null,
-          "theme": "sand",
-          "eyebrow": null,
-          "title": "Главное здесь — ощущение места",
-          "description": "Архитектура не спорит с ландшафтом, маршруты ведут к воде, а сервис остаётся внимательным и ненавязчивым.",
-          "image": "@media:ienevoEntrance",
-          "imagePosition": "right",
-          "body": null,
-          "blockName": null,
-          "buttons": [],
-          "blockType": "splitContent"
-        },
-        {
-          "anchor": null,
-          "theme": "sand",
-          "eyebrow": null,
-          "title": "Ориентиры на территории",
-          "description": null,
-          "blockName": null,
-          "items": [
-            {
-              "image": null,
-              "icon": "⚓",
-              "title": "Берег",
-              "text": "Спуск к воде и прогулочная линия."
-            },
-            {
-              "image": null,
-              "icon": "♨",
-              "title": "Банная зона",
-              "text": "Отдельное пространство для отдыха."
-            },
-            {
-              "image": null,
-              "icon": "☕",
-              "title": "Общая гостиная",
-              "text": "Место встреч и неспешных завтраков."
-            }
-          ],
-          "blockType": "featureGrid"
-        },
-        {
-          "anchor": "location",
-          "theme": "light",
-          "eyebrow": "Как добраться",
-          "title": "Иенево. Берег на карте",
-          "description": "Точная точка расположения объекта на берегу Волги.",
-          "latitude": 56.818252,
-          "longitude": 36.005132,
-          "address": "Иенево, берег Волги",
-          "blockName": null,
-          "blockType": "locationMap"
-        },
-        {
-          "anchor": null,
-          "theme": "sand",
-          "eyebrow": null,
-          "title": "Соберём программу под вашу поездку",
-          "description": "Расскажите, кто едет и сколько у вас времени — предложим подходящий ритм отдыха.",
           "image": null,
+          "season": null,
+          "composition": "full",
+          "height": "compact",
+          "overlay": 0,
           "blockName": null,
           "buttons": [
             {
-              "label": "Связаться",
-              "newTab": null,
-              "url": "/contacts"
+              "label": "Баня и чан →",
+              "url": "/banya",
+              "variant": "link",
+              "newTab": false
             }
           ],
-          "blockType": "promo"
+          "blockType": "siteHero"
+        },
+        {
+          "anchor": "water-activities",
+          "theme": "light",
+          "eyebrow": null,
+          "title": "Отдых у воды",
+          "description": null,
+          "items": [
+            {
+              "image": "@media:volgaPiers",
+              "title": "Причал на Волге",
+              "season": null,
+              "text": null,
+              "actionLabel": "Как добраться",
+              "url": "/contacts#location"
+            },
+            {
+              "image": "@media:summerDeck",
+              "title": "Летняя терраса с шезлонгами",
+              "season": null,
+              "text": null,
+              "actionLabel": null,
+              "url": null
+            }
+          ],
+          "blockName": null,
+          "blockType": "activities"
         }
       ],
       "meta": {
         "title": null,
-        "image": null,
+        "image": "@media:volgaPiers",
         "description": null
       }
     },
     {
-      "title": "Территория",
+      "title": "Территория — Иенево. Берег",
       "slug": "territory",
       "layout": [
         {
           "anchor": null,
           "theme": "dark",
-          "eyebrow": "Территория",
-          "title": "Всё рядом — и у каждого своё пространство",
-          "description": null,
-          "image": "@media:ienevoRiverTerritory",
-          "overlay": 43,
+          "eyebrow": null,
+          "title": "Зимняя территория",
+          "description": "Дом, банная беседка и Волга рядом.",
+          "image": "@media:winterTerrace",
+          "season": null,
+          "composition": "split",
+          "height": "compact",
+          "overlay": 0,
           "blockName": null,
           "buttons": [],
           "blockType": "siteHero"
-        },
-
-        {
-          "anchor": null,
-          "theme": "sand",
-          "eyebrow": null,
-          "title": "Ориентиры на территории",
-          "description": null,
-          "blockName": null,
-          "items": [
-            {
-              "image": null,
-              "icon": "⚓",
-              "title": "Берег",
-              "text": "Спуск к воде и прогулочная линия."
-            },
-            {
-              "image": null,
-              "icon": "♨",
-              "title": "Банная зона",
-              "text": "Отдельное пространство для отдыха."
-            },
-            {
-              "image": null,
-              "icon": "☕",
-              "title": "Общая гостиная",
-              "text": "Место встреч и неспешных завтраков."
-            }
-          ],
-          "blockType": "featureGrid"
         },
         {
           "anchor": "location",
           "theme": "light",
           "eyebrow": "Как добраться",
-          "title": "Иенево. Берег на карте",
-          "description": "Точная точка расположения объекта на берегу Волги.",
+          "title": "Иенево на карте",
+          "description": null,
           "latitude": 56.818252,
           "longitude": 36.005132,
-          "address": "Иенево, берег Волги",
+          "address": "Иенево, Тверская область",
           "blockName": null,
           "blockType": "locationMap"
         }
@@ -319,223 +215,387 @@
       }
     },
     {
-      "title": "Размещение",
-      "slug": "stays",
+      "title": "Баня и чан — Иенево. Берег",
+      "slug": "banya",
       "layout": [
         {
-          "anchor": null,
-          "theme": "dark",
-          "eyebrow": "Размещение",
-          "title": "Дом для вашего отдыха",
-          "description": "Выбирайте формат по количеству гостей и настроению поездки.",
-          "image": "@media:ienevoRiverTerritory",
-          "overlay": 43,
+          "anchor": "bath-hero",
+          "theme": "light",
+          "eyebrow": null,
+          "title": "Баня и горячий чан",
+          "description": "Парная, горячий чан под открытым небом и беседка с мангальной зоной.",
+          "image": "@media:saunaBenches",
+          "season": null,
+          "composition": "split",
+          "height": "compact",
+          "overlay": 0,
           "blockName": null,
-          "buttons": [],
+          "buttons": [
+            {
+              "label": "Цены на баню и чан",
+              "url": "#prices",
+              "variant": "primary",
+              "newTab": false
+            },
+            {
+              "label": "Спросить в ВК",
+              "url": "https://vk.ru/tverplazh",
+              "variant": "link",
+              "newTab": true
+            }
+          ],
           "blockType": "siteHero"
         },
         {
-          "anchor": null,
+          "anchor": "prices",
+          "theme": "light",
+          "eyebrow": "На Новый год",
+          "title": "Цены на баню и чан",
+          "description": null,
+          "buttons": [
+            {
+              "label": "Уточнить наличие в ВК",
+              "url": "https://vk.ru/tverplazh",
+              "variant": "link",
+              "newTab": true
+            }
+          ],
+          "items": [
+            {
+              "title": "Баня",
+              "price": "3 500–10 000 ₽",
+              "text": "Длительность уточняется.",
+              "featured": false
+            },
+            {
+              "title": "Баня и чан",
+              "price": "13 500 ₽",
+              "text": "3 часа.",
+              "featured": false
+            },
+            {
+              "title": "Баня, чан и беседка",
+              "price": "15 000 ₽",
+              "text": "3 часа.",
+              "featured": false
+            },
+            {
+              "title": "Беседка с мангальной зоной",
+              "price": "3 000–5 000 ₽",
+              "text": "Длительность уточняется.",
+              "featured": false
+            }
+          ],
+          "blockName": null,
+          "blockType": "pricing"
+        },
+        {
+          "anchor": "bath-gallery",
           "theme": "light",
           "eyebrow": null,
-          "title": "Варианты размещения",
-          "description": "Выберите подходящий формат по числу гостей и расположению на территории.",
+          "title": "Чан и беседка",
+          "description": null,
+          "layout": "grid",
+          "images": [
+            {
+              "image": "@media:bathTub",
+              "caption": null
+            },
+            {
+              "image": "@media:winterGrill",
+              "caption": null
+            }
+          ],
+          "blockName": null,
+          "blockType": "gallery"
+        }
+      ],
+      "meta": {
+        "title": "Баня и чан у Волги — Иенево. Берег",
+        "image": "@media:saunaBenches",
+        "description": "Баня, чан и беседка у Волги. Новогодний прайс и фотографии территории в Иенево."
+      }
+    },
+    {
+      "title": "Дома и размещение — Иенево. Берег",
+      "slug": "stays",
+      "layout": [
+        {
+          "anchor": "stay-hero",
+          "theme": "light",
+          "eyebrow": null,
+          "title": "Домики в Иенево",
+          "description": "Два дома на 4 и 6 гостей. На фото — обеденная зона одного из домиков.",
+          "image": "@media:stayWindow",
+          "season": null,
+          "composition": "split",
+          "height": "compact",
+          "overlay": 0,
+          "blockName": null,
+          "buttons": [
+            {
+              "label": "Сравнить дома",
+              "url": "#stays",
+              "variant": "link",
+              "newTab": false
+            }
+          ],
+          "blockType": "siteHero"
+        },
+        {
+          "anchor": "stays",
+          "theme": "light",
+          "eyebrow": null,
+          "title": "Сравнить домики",
+          "description": null,
           "blockName": null,
           "items": [
             {
-              "image": "@media:stayHouse",
+              "image": null,
               "name": "Дом у воды",
-              "summary": "Панорамная гостиная, терраса и две спальни.",
-              "price": "от 12 000 ₽ / ночь",
+              "summary": null,
+              "price": null,
               "capacity": 6,
-              "bookingUrl": null,
+              "bedrooms": 2,
+              "priceNote": null,
               "features": [
-                {
-                  "text": "2 спальни"
-                },
                 {
                   "text": "Кухня"
                 },
                 {
                   "text": "Терраса"
                 }
-              ]
+              ],
+              "bookingUrl": null
             },
             {
-              "image": "@media:eveningFire",
+              "image": null,
               "name": "Тихий дом",
-              "summary": "Компактный вариант для пары или небольшой семьи.",
-              "price": "от 7 500 ₽ / ночь",
+              "summary": null,
+              "price": null,
               "capacity": 4,
-              "bookingUrl": null,
+              "bedrooms": 1,
+              "priceNote": null,
               "features": [
-                {
-                  "text": "1 спальня"
-                },
                 {
                   "text": "Каминная зона"
                 },
                 {
                   "text": "Вид на лес"
                 }
-              ]
+              ],
+              "bookingUrl": null
             }
           ],
           "blockType": "stays"
         },
         {
-          "anchor": null,
-          "theme": "sand",
+          "anchor": "house-prices",
+          "theme": "light",
           "eyebrow": null,
-          "title": "Перед поездкой",
-          "description": null,
-          "blockName": null,
-          "items": [
+          "title": "Новый год: цены за сутки",
+          "description": "Тариф для выбранного дома и дат уточняйте.",
+          "buttons": [
             {
-              "question": "Что взять с собой?",
-              "answer": "Личные вещи и хорошее настроение — базовое оснащение дома указано в карточке."
-            },
-            {
-              "question": "Можно ли с детьми?",
-              "answer": "Да. При бронировании сообщите возраст детей, чтобы мы подсказали подходящий дом."
-            },
-            {
-              "question": "Как проходит заселение?",
-              "answer": "После бронирования администратор пришлёт детали заезда и схему проезда."
+              "label": "Уточнить стоимость и даты →",
+              "url": "/contacts#contacts",
+              "variant": "link",
+              "newTab": false
             }
           ],
-          "blockType": "faq"
+          "items": [
+            {
+              "title": "Минимальный срок уточняйте",
+              "price": "10 000 ₽ / сутки",
+              "text": null,
+              "featured": false
+            },
+            {
+              "title": "От 2 суток",
+              "price": "15 000 ₽ / сутки",
+              "text": null,
+              "featured": false
+            }
+          ],
+          "blockName": null,
+          "blockType": "pricing"
+        },
+        {
+          "anchor": "stay-interiors",
+          "theme": "light",
+          "eyebrow": null,
+          "title": "Интерьеры домиков",
+          "description": null,
+          "layout": "grid",
+          "images": [
+            {
+              "image": "@media:stayBedroom",
+              "caption": "Спальня в одном из домиков"
+            },
+            {
+              "image": "@media:stayKitchen",
+              "caption": "Кухонная зона"
+            }
+          ],
+          "blockName": null,
+          "blockType": "gallery"
         },
         {
           "anchor": "booking",
-          "theme": "sand",
-          "eyebrow": "Онлайн-запись",
-          "title": "Выберите удобное время отдыха",
-          "description": "Бронирование откроется в официальной форме YCLIENTS.",
+          "theme": "light",
+          "eyebrow": null,
+          "title": "Бронирование",
+          "description": null,
           "yclientsUrl": "https://n2494653.yclients.com",
-          "buttonLabel": "Забронировать",
           "fallbackText": "Онлайн-запись подключается. Позвоните нам — поможем подобрать даты.",
           "image": null,
           "blockName": null,
+          "buttonLabel": "Забронировать",
           "blockType": "booking"
         }
       ],
       "meta": {
         "title": null,
-        "image": null,
+        "image": "@media:stayWindow",
         "description": null
       }
     },
     {
-      "title": "Иенево. Берег",
+      "title": "Домики и баня на Волге — Иенево. Берег",
       "slug": "home",
       "layout": [
         {
-          "anchor": null,
+          "anchor": "home-hero",
           "theme": "dark",
-          "eyebrow": "Тишина. Волга. Свой ритм.",
-          "title": "Отдых на берегу Волги",
-          "description": "Загородное место для выходных, семейных встреч и спокойных дней у воды.",
-          "image": "@media:ienevoSunsetHero",
-          "overlay": 43,
+          "eyebrow": "Иенево · Тверская область",
+          "title": "Домики и баня на Волге",
+          "description": null,
+          "image": "@media:sunsetCover",
+          "season": null,
+          "composition": "full",
+          "height": "large",
+          "overlay": 0,
           "blockName": null,
           "buttons": [
             {
-              "label": "Выбрать размещение",
-              "newTab": null,
-              "url": "/stays"
+              "label": "Выбрать дом",
+              "url": "/stays",
+              "variant": "primary",
+              "newTab": false
             },
             {
-              "label": "Посмотреть отдых",
-              "newTab": null,
-              "url": "/activities"
+              "label": "Баня и чан",
+              "url": "/banya",
+              "variant": "link",
+              "newTab": false
             }
           ],
           "blockType": "siteHero"
         },
         {
-          "anchor": null,
-          "theme": "sand",
-          "eyebrow": "О месте",
-          "title": "Берег, где не нужно спешить",
-          "description": "Утро начинается с воды и сосен, день — с прогулки или лодки, вечер — с огня и разговоров.",
-          "image": "@media:ienevoRiverTerritory",
-          "imagePosition": "left",
-          "body": null,
-          "blockName": null,
-          "buttons": [],
-          "blockType": "splitContent"
-        },
-        {
-          "anchor": null,
+          "anchor": "home-stays",
           "theme": "light",
           "eyebrow": null,
-          "title": "Всё для простого хорошего отдыха",
-          "description": "Природа рядом, понятный сервис и пространство для своих сценариев.",
+          "title": "Какой дом вам подходит",
+          "description": null,
           "blockName": null,
           "items": [
             {
               "image": null,
-              "icon": "≈",
-              "title": "Первая линия",
-              "text": "Выход к воде и виды на Волгу."
+              "name": "Дом у воды",
+              "summary": null,
+              "price": null,
+              "capacity": 6,
+              "bedrooms": 2,
+              "priceNote": null,
+              "features": [
+                {
+                  "text": "Кухня"
+                },
+                {
+                  "text": "Терраса"
+                }
+              ],
+              "bookingUrl": null
             },
             {
               "image": null,
-              "icon": "⌂",
-              "title": "Уютные дома",
-              "text": "Размещение для пары, семьи или компании."
-            },
-            {
-              "image": null,
-              "icon": "✦",
-              "title": "Активности",
-              "text": "Прогулки, вода, баня и вечер у огня."
+              "name": "Тихий дом",
+              "summary": null,
+              "price": null,
+              "capacity": 4,
+              "bedrooms": 1,
+              "priceNote": null,
+              "features": [
+                {
+                  "text": "Каминная зона"
+                },
+                {
+                  "text": "Вид на лес"
+                }
+              ],
+              "bookingUrl": null
             }
           ],
-          "blockType": "featureGrid"
+          "blockType": "stays"
         },
         {
-          "anchor": null,
-          "theme": "dark",
-          "eyebrow": "Атмосфера",
-          "title": "Дни, которые остаются в памяти",
-          "description": null,
-          "layout": "mosaic",
-          "blockName": null,
-          "images": [
+          "anchor": "banya",
+          "theme": "light",
+          "eyebrow": null,
+          "title": "Парная и чан на воздухе",
+          "description": "После парной можно выйти к горячему чану. Для компании есть пакет с беседкой и мангалом.",
+          "image": "@media:saunaBenches",
+          "imagePosition": "left",
+          "body": null,
+          "buttons": [
             {
-              "image": "@media:ienevoRiverPier",
-              "caption": "Свой причал на Волге"
-            },
-            {
-              "image": "@media:ienevoEntrance",
-              "caption": "Закрытая территория"
-            },
-            {
-              "image": "@media:ienevoRiverTerritory",
-              "caption": "Первая линия у воды"
+              "label": "Баня и цены",
+              "url": "/banya",
+              "variant": "primary",
+              "newTab": false
             }
           ],
-          "blockType": "gallery"
+          "blockName": null,
+          "blockType": "splitContent"
+        },
+        {
+          "anchor": "home-terrace",
+          "theme": "light",
+          "eyebrow": null,
+          "title": "Домики зимой",
+          "description": null,
+          "image": "@media:winterTerrace",
+          "imagePosition": "right",
+          "body": null,
+          "buttons": [
+            {
+              "label": "Сравнить домики →",
+              "url": "/stays",
+              "variant": "link",
+              "newTab": false
+            }
+          ],
+          "blockName": null,
+          "blockType": "splitContent"
         },
         {
           "anchor": "booking",
-          "theme": "sand",
-          "eyebrow": "Онлайн-запись",
-          "title": "Выберите удобное время отдыха",
-          "description": "Бронирование откроется в официальной форме YCLIENTS.",
+          "theme": "light",
+          "eyebrow": null,
+          "title": "Бронирование",
+          "description": null,
           "yclientsUrl": "https://n2494653.yclients.com",
-          "buttonLabel": "Забронировать",
           "fallbackText": "Онлайн-запись подключается. Позвоните нам — поможем подобрать даты.",
           "image": null,
           "blockName": null,
+          "buttonLabel": "Забронировать",
           "blockType": "booking"
         }
       ],
       "meta": {
         "title": null,
-        "image": "@media:ienevoSunsetHero",
+        "image": "@media:sunsetCover",
         "description": null
       }
     }
@@ -556,6 +616,14 @@
           "newTab": null,
           "url": "/activities",
           "label": "Отдых"
+        }
+      },
+      {
+        "link": {
+          "type": "custom",
+          "newTab": null,
+          "url": "/banya",
+          "label": "Баня"
         }
       },
       {
@@ -584,6 +652,14 @@
           "newTab": null,
           "url": "/activities",
           "label": "Отдых"
+        }
+      },
+      {
+        "link": {
+          "type": "custom",
+          "newTab": null,
+          "url": "/banya",
+          "label": "Баня"
         }
       },
       {

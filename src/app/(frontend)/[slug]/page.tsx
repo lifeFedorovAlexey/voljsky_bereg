@@ -4,13 +4,14 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import { draftMode } from 'next/headers'
-import { redirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import React, { cache } from 'react'
 
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 
 import { generateMeta } from '@/utilities/generateMeta'
+import { retiredSalesSlug } from '@/utilities/retiredSalesPage'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 
@@ -31,7 +32,7 @@ export async function generateStaticParams() {
 
   const params = pages.docs
     ?.filter((doc) => {
-      return doc.slug !== 'home'
+      return doc.slug !== 'home' && doc.slug !== retiredSalesSlug
     })
     .map(({ slug }) => {
       return { slug }
@@ -47,11 +48,12 @@ type Args = {
 }
 
 export default async function Page({ params: paramsPromise }: Args) {
-  const { isEnabled: draft } = await draftMode()
   const { slug = 'home' } = await paramsPromise
   // Decode to support slugs with special characters
   const decodedSlug = decodeURIComponent(slug)
   const url = '/' + decodedSlug
+
+  if (decodedSlug === retiredSalesSlug) notFound()
 
   if (decodedSlug === 'about' || decodedSlug === 'territory') {
     redirect('/activities')
@@ -67,9 +69,10 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   const { layout } = page
+  const { isEnabled: draft } = await draftMode()
 
   return (
-    <article>
+    <main>
       <PageClient />
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
@@ -77,7 +80,7 @@ export default async function Page({ params: paramsPromise }: Args) {
       {draft && <LivePreviewListener />}
 
       <RenderBlocks blocks={layout} />
-    </article>
+    </main>
   )
 }
 
@@ -85,6 +88,8 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const { slug = 'home' } = await paramsPromise
   // Decode to support slugs with special characters
   const decodedSlug = decodeURIComponent(slug)
+  if (decodedSlug === retiredSalesSlug) return {}
+
   const page = await queryPageBySlug({
     slug: decodedSlug,
   })

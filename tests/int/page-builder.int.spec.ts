@@ -12,6 +12,7 @@ const expectedBlocks = [
   'splitContent',
   'featureGrid',
   'gallery',
+  'pricing',
   'stays',
   'mapPlan',
   'locationMap',
@@ -122,7 +123,8 @@ describe('page builder catalogue', () => {
     expect(featureMarkup).toContain('vb-section--featureGrid')
     expect(featureMarkup).toContain('vb-feature-strip')
     expect(featureMarkup).toContain('vb-feature-strip__item')
-    expect(featureMarkup).toContain('01')
+    expect(featureMarkup).toContain('<h3>Преимущество</h3>')
+    expect(featureMarkup).not.toContain('01')
     expect(featureMarkup).not.toContain('vb-card')
     expect(contactsMarkup).toContain('vb-section--contacts')
     expect(splitMarkup).toContain('vb-split--right')
@@ -137,7 +139,8 @@ describe('page builder catalogue', () => {
     expect(bookingConfiguredMarkup).not.toContain('Даты и доступность открываются в форме YCLIENTS.')
     expect(bookingConfiguredMarkup).toContain('href="https://n2494653.yclients.com/"')
     expect(bookingConfiguredMarkup).toContain('Открыть онлайн-запись')
-    expect(planWithoutVerifiedDataMarkup).toBe('')
+    expect(planWithoutVerifiedDataMarkup).toContain('Концептуальный генплан')
+    expect(planWithoutVerifiedDataMarkup).not.toContain('Доступен для бронирования')
     expect(locationMapMarkup).toContain('vb-section--location-map')
     expect(locationMapMarkup).toContain('title="Карта расположения Иенево. Берег"')
     expect(locationMapMarkup).toContain('marker=56.818252%2C36.005132')
@@ -168,10 +171,10 @@ describe('page builder catalogue', () => {
         blockType: 'stays',
         items: [
           {
+            bedrooms: 2,
             capacity: 6,
-            features: [{ text: '2 спальни' }, { text: 'Кухня' }],
+            features: [{ text: 'Кухня' }],
             name: 'Дом у воды',
-            price: 'от 12 000 ₽ / ночь',
             summary: 'Панорамная гостиная и терраса.',
           },
         ],
@@ -181,12 +184,29 @@ describe('page builder catalogue', () => {
 
     expect(markup).toContain('vb-stays-card')
     expect(markup).toContain('vb-stays-card__body')
-    expect(markup).toContain('vb-stays-card__footer')
-    expect(markup).toContain('До 6 гостей')
-    expect(markup).toContain('2 спальни')
+    expect(markup).toContain('До 6 гостей · 2 спальни')
     expect(markup).toContain('Кухня')
-    expect(markup).toContain('от 12 000 ₽ / ночь')
-    expect(markup).toContain('href="#booking"')
+    expect(markup).toContain('Телефон и контакты')
+    expect(markup).toContain('href="/contacts#contacts"')
+  })
+
+  it('omits unavailable stay capacity and preserves each configured booking link', () => {
+    const markup = renderToStaticMarkup(
+      createElement(blockRenderers.stays, {
+        blockType: 'stays',
+        items: [
+          { name: 'Дом у воды', capacity: null, bookingUrl: '/contacts?house=water#booking' },
+          { name: 'Тихий дом', capacity: '' as never, bookingUrl: '/contacts?house=quiet#booking' },
+        ],
+      }),
+    )
+
+    const [waterHouse, quietHouse] = markup.split('</article>')
+    expect(markup).not.toContain('vb-stays-card__facts')
+    expect(waterHouse).toContain('Уточнить даты: Дом у воды')
+    expect(waterHouse).toContain('href="/contacts?house=water#booking"')
+    expect(quietHouse).toContain('Уточнить даты: Тихий дом')
+    expect(quietHouse).toContain('href="/contacts?house=quiet#booking"')
   })
 
   it('renders complete desktop and mobile navigation trees', () => {

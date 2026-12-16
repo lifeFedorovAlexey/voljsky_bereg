@@ -6,7 +6,7 @@ const defaultOpenGraph: Metadata['openGraph'] = {
   description: 'Отдых на берегу Волги: уютные дома, природа и спокойный ритм.',
   images: [
     {
-      url: `${getServerSideURL()}/ienevo-sunset-hero.jpg`,
+      url: `${getServerSideURL()}/ienevo-river-pier.jpg`,
     },
   ],
   siteName: 'Иенево. Берег',

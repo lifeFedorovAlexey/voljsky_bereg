@@ -3,6 +3,7 @@ dist / media
 node_modules
 .DS_Store
 .env
+.env.staging
 .next
 next-env.d.ts
 tsconfig.tsbuildinfo
@@ -22,3 +23,15 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/photo-source/*
+!/photo-source/site/
+/photo-source/site/*
+!/photo-source/site/curated/
+/photo-source/site/curated/*
+!/photo-source/site/curated/*-editorial.webp
+*.env
+.env.*
+!.env.example
+/output/
+/.codex-attachments/
+/.hermes/

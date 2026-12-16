@@ -1,0 +1,53 @@
+#stay-interiors .vb-gallery--grid figure {
+  overflow: hidden;
+  border: 1px solid var(--vb-color-border);
+  border-radius: 6px;
+  background: var(--vb-color-surface);
+}
+
+#stay-interiors .vb-gallery--grid figcaption {
+  margin: 0;
+  padding: 11px 13px;
+  border-top: 1px solid var(--vb-color-border);
+  color: var(--vb-color-text);
+  font-size: .94rem;
+  font-weight: 570;
+}
+
+.vb-arrival #contacts .vb-buttons {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vb-arrival #contacts .vb-buttons a[href='#booking'] {
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid var(--vb-color-border);
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.vb-arrival #contacts .vb-buttons a[href='#booking']:hover { background: var(--vb-color-surface-muted); }
+.vb-arrival .vb-location-map__meta { flex-wrap: wrap; padding-bottom: 8px; }
+
+.vb-arrival .vb-location-map__meta a {
+  padding-inline: 0;
+  background: transparent;
+  color: var(--vb-color-text);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.vb-arrival .vb-location-map__meta a:hover { background: transparent; color: var(--vb-color-river); }
+.vb-arrival .vb-location-map__coordinates { font-size: .8rem; }
+
+@media (max-width: 650px) {
+  .vb-footer .vb-footer__bottom { display: grid; gap: 8px; }
+  .vb-footer .vb-footer__links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    border-top: 1px solid rgb(245 247 247 / .2);
+  }
+}

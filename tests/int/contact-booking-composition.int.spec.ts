@@ -2,6 +2,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { ContactBookingRenderer } from '@/modules/page-builder/renderers'
 
 describe('contact + unavailable booking composition', () => {
@@ -25,7 +26,24 @@ describe('contact + unavailable booking composition', () => {
 
     expect(markup.match(/<section/g)).toHaveLength(1)
     expect(markup).toContain('vb-contact-service')
-    expect(markup).toContain('tel:+7 (930) 165-13-29')
+    expect(markup).toContain('href="tel:+79301651329">+7 (930) 165-13-29</a>')
     expect(markup).toContain('Онлайн-запись подключается')
+  })
+})
+
+describe('arrival page composition', () => {
+  it('renders the contact introduction and original map target together once', () => {
+    const html = renderToStaticMarkup(React.createElement(RenderBlocks, {
+      blocks: [
+        { anchor: 'contacts', blockType: 'siteHero', title: 'Как добраться', description: 'Иенево, Тверская область' },
+        { anchor: 'location', blockType: 'locationMap', title: 'Иенево на карте', latitude: 56.818252, longitude: 36.005132, address: 'Иенево, Тверская область' },
+      ],
+    }))
+
+    expect(html).toContain('vb-arrival')
+    expect(html.match(/id="location"/g)).toHaveLength(1)
+    expect(html.match(/Иенево, Тверская область/g)).toHaveLength(1)
+    expect(html).toContain('marker=56.818252%2C36.005132')
+    expect(html).toContain('Открыть карту')
   })
 })

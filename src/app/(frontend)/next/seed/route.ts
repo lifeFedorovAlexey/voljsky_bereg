@@ -13,16 +13,35 @@ import { hasBrokenEncoding } from '@/utilities/hasBrokenEncoding'
 
 type SeedValue = unknown
 
-const mediaSources = {
-  heroVolga: { alt: 'Рассвет над широкой рекой', filename: 'hero-volga.svg' },
-  ienevoEntrance: { alt: 'Въезд на территорию «Иенево. Берег»', filename: 'ienevo-entrance-wide.jpg' },
-  ienevoEntranceVertical: { alt: 'Въездная арка «Иенево. Берег»', filename: 'ienevo-entrance-vertical.jpg' },
-  ienevoRiverPier: { alt: 'Причал на берегу Волги в «Иенево. Берег»', filename: 'ienevo-river-pier.jpg' },
-  ienevoRiverTerritory: { alt: 'Территория «Иенево. Берег» у Волги', filename: 'ienevo-river-territory.jpg' },
-  ienevoSunsetHero: { alt: 'Закат над Волгой в «Иенево. Берег»', filename: 'ienevo-sunset-hero.jpg' },
-  stayHouse: { alt: 'Деревянный дом для отдыха', filename: 'stay-house.jpg' },
-  eveningFire: { alt: 'Вечерний отдых у огня', filename: 'evening-fire.jpg' },
-} as const
+const curatedDirectory = 'photo-source/site/curated'
+const editorialPhoto = (filename: string, alt: string) => ({
+  filename: `${filename}-editorial.webp`,
+  directory: curatedDirectory,
+  alt,
+})
+
+const mediaSources: Record<string, { alt: string; filename: string; directory?: string }> = {
+  sunsetCover: { alt: 'Закат над Волгой, причал и домик на берегу', filename: 'ienevo-sunset-hero.jpg' },
+  winterCover: editorialPhoto('winter-cover', 'Деревянные фасады домиков и заснеженная терраса в Иенево'),
+  winterTerrace: editorialPhoto('winter-terrace', 'Деревянная терраса, ограждение и ступени в снегу'),
+  stayBedroom: editorialPhoto('stay-bedroom', 'Двуспальная кровать в спальне с деревянной отделкой'),
+  stayWindow: editorialPhoto('stay-window', 'Стол и табуреты у большого окна в домике'),
+  stayKitchen: editorialPhoto('stay-kitchen', 'Кухонная зона с варочной панелью, холодильником и микроволновкой'),
+  saunaBenches: editorialPhoto('sauna-benches', 'Деревянные полки и подсветка внутри парной'),
+  bathTub: editorialPhoto('bath-tub', 'Чан с деревянным бортом и металлическим дымоходом зимой'),
+  winterGrill: editorialPhoto('winter-grill', 'Мангальная зона под навесом со скамьёй зимой'),
+  summerDeck: editorialPhoto('summer-deck', 'Летняя терраса с шезлонгами перед домиком'),
+  volgaPiers: editorialPhoto('volga-piers', 'Плавучие причалы и отражение дальнего берега в Волге'),
+  winterArrival: editorialPhoto('winter-arrival', 'Въездная арка с вывеской Иенево. Берег зимой'),
+  riverHero: { alt: 'Плавучий причал и открытая вода Волги у Иенево', filename: 'ienevo-river-pier.jpg' },
+  winterHome: { alt: 'Деревянный дом с террасой и заснеженными ступенями', filename: 'home-winter-exterior.webp', directory: 'photo-source/site/curated' },
+  winterGrounds: { alt: 'Дом и беседка на заснеженной территории', filename: 'winter-grounds.webp', directory: 'photo-source/site/curated' },
+  winterEntry: { alt: 'Зимняя въездная арка с названием «Иенево. Берег»', filename: 'winter-entry.webp', directory: 'photo-source/site/curated' },
+  summerPier: { alt: 'Летний вид причала и воды на Волге', filename: 'summer-pier.webp', directory: 'photo-source/site/curated' },
+  banyaTub: { alt: 'Чан с деревянной окантовкой во дворе зимой', filename: 'winter-hot-tub.webp', directory: 'photo-source/site/curated' },
+  banyaStove: { alt: 'Каменная печь и металлический дымоход в парной', filename: 'winter-heater.webp', directory: 'photo-source/site/curated' },
+  banyaGazebo: { alt: 'Зимняя беседка с печью и деревянными лавками', filename: 'winter-gazebo.webp', directory: 'photo-source/site/curated' },
+}
 
 function resolveMedia(value: SeedValue, media: Record<string, number>): SeedValue {
   if (typeof value === 'string' && value.startsWith('@media:')) {
@@ -40,10 +59,24 @@ function resolveMedia(value: SeedValue, media: Record<string, number>): SeedValu
   return value
 }
 
-export async function POST(): Promise<Response> {
+export async function POST(request: Request): Promise<Response> {
   if (hasBrokenEncoding(JSON.stringify(content))) {
     return Response.json({ error: 'Стартовый контент повреждён: обнаружена неверная кодировка.' }, { status: 500 })
   }
+
+  const allowedPageSlugs = new Set(['home', 'stays', 'banya', 'activities', 'contacts'])
+  const requestedSlugs = new URL(request.url).searchParams.get('pages')
+  const pageSlugs = requestedSlugs
+    ? [...new Set(requestedSlugs.split(',').map((slug) => slug.trim()).filter(Boolean))]
+    : null
+
+  if (pageSlugs?.some((slug) => !allowedPageSlugs.has(slug))) {
+    return Response.json({ error: 'В списке есть страница вне разрешённого тестового обновления.' }, { status: 400 })
+  }
+
+  const pagesToUpdate = pageSlugs
+    ? content.pages.filter((page) => pageSlugs.includes(page.slug))
+    : content.pages
 
   const payload = await getPayload({ config })
   const requestHeaders = await headers()
@@ -58,24 +91,44 @@ export async function POST(): Promise<Response> {
   }
 
   const media: Record<string, number> = {}
+  const referencedMedia = new Set(
+    Array.from(JSON.stringify(pagesToUpdate).matchAll(/@media:([A-Za-z0-9]+)/g), match => match[1]),
+  )
+  if ([...referencedMedia].some(key => !Object.hasOwn(mediaSources, key))) {
+    return Response.json({ error: 'Для страницы отсутствует источник изображения.' }, { status: 500 })
+  }
 
   for (const [key, source] of Object.entries(mediaSources)) {
-    const existing = await payload.find({
+    if (!referencedMedia.has(key)) continue
+    const extension = path.extname(source.filename)
+    const sourceStem = path.basename(source.filename, extension).replace(/-\d+$/, '')
+    const candidates = await payload.find({
       collection: 'media',
-      limit: 1,
-      where: { filename: { equals: source.filename } },
+      limit: 100,
+      where: { filename: { like: sourceStem } },
+    })
+    const existingDoc = candidates.docs.find((doc) => {
+      const filename = String(doc.filename || '')
+      const stem = path.basename(filename, path.extname(filename)).replace(/-\d+$/, '')
+      return stem === sourceStem && path.extname(filename) === extension
     })
 
-    const doc = existing.docs[0] || await payload.create({
-      collection: 'media',
-      data: { alt: source.alt },
-      file: await getFileByPath(path.join(process.cwd(), 'public', source.filename)),
-    })
+    const doc = existingDoc
+      ? await payload.update({
+          collection: 'media',
+          id: existingDoc.id,
+          data: { alt: source.alt },
+        })
+      : await payload.create({
+          collection: 'media',
+          data: { alt: source.alt },
+          file: await getFileByPath(path.join(process.cwd(), source.directory || 'public', source.filename)),
+        })
 
     media[key] = Number(doc.id)
   }
 
-  for (const page of content.pages) {
+  for (const page of pagesToUpdate) {
     const existing = await payload.find({
       collection: 'pages',
       limit: 1,
@@ -113,5 +166,9 @@ export async function POST(): Promise<Response> {
     data: content.footer as DataFromGlobalSlug<'footer'>,
   })
 
-  return Response.json({ success: true, pages: content.pages.length, media: Object.keys(media).length })
+  return Response.json({
+    success: true,
+    pages: pagesToUpdate.map((page) => page.slug),
+    media: Object.keys(media).length,
+  })
 }

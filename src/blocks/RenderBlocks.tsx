@@ -8,6 +8,9 @@ import {
   isUnavailableBooking,
 } from '@/modules/page-builder/renderers'
 
+const isArrivalHeading = (block: Page['layout'][number] | undefined) =>
+  block?.blockType === 'siteHero' && block.anchor === 'contacts'
+
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
 }> = (props) => {
@@ -22,6 +25,19 @@ export const RenderBlocks: React.FC<{
           const { blockType } = block
           const nextBlock = blocks[index + 1]
           const previousBlock = blocks[index - 1]
+
+          if (isArrivalHeading(block) && nextBlock?.blockType === 'locationMap' && nextBlock.anchor === 'location') {
+            const Heading = blockRenderers.siteHero
+            const Map = blockRenderers.locationMap
+            return (
+              <div className="container vb-arrival" key={block.id || index}>
+                <Heading {...block} />
+                <Map {...nextBlock} compactMap />
+              </div>
+            )
+          }
+
+          if (blockType === 'locationMap' && block.anchor === 'location' && isArrivalHeading(previousBlock)) return null
 
           if (blockType === 'faq' && nextBlock?.blockType === 'booking' && !isUnavailableBooking(nextBlock)) {
             const Faq = blockRenderers.faq

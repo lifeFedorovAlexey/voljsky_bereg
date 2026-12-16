@@ -1,4 +1,5 @@
 import { Button, type ButtonProps } from '@/components/ui/button'
+import { isRetiredSalesPath } from '@/utilities/retiredSalesPage'
 import { cn } from '@/utilities/ui'
 import Link from 'next/link'
 import React from 'react'
@@ -40,7 +41,7 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
         }`
       : url
 
-  if (!href) return null
+  if (!href || isRetiredSalesPath(href)) return null
 
   const size = appearance === 'link' ? 'clear' : sizeFromProps
   const newTabProps = newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {}

@@ -163,6 +163,7 @@ export interface Page {
     | SplitContentBlock
     | FeatureGridBlock
     | GalleryBlock
+    | PricingBlock
     | StaysBlock
     | MapPlanBlock
     | LocationMapBlock
@@ -207,12 +208,15 @@ export interface SiteHeroBlock {
   title: string;
   description?: string | null;
   image?: (number | null) | Media;
+  season?: string | null;
+  composition?: ('full' | 'split') | null;
   height?: ('compact' | 'large' | 'screen') | null;
   overlay?: number | null;
   buttons?:
     | {
         label: string;
         url: string;
+        variant?: ('primary' | 'secondary' | 'link') | null;
         newTab?: boolean | null;
         id?: string | null;
       }[]
@@ -355,6 +359,7 @@ export interface SplitContentBlock {
     | {
         label: string;
         url: string;
+        variant?: ('primary' | 'secondary' | 'link') | null;
         newTab?: boolean | null;
         id?: string | null;
       }[]
@@ -423,6 +428,44 @@ export interface GalleryBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PricingBlock".
+ */
+export interface PricingBlock {
+  anchor?: string | null;
+  /**
+   * Выберите фон, на котором будет показан этот блок.
+   */
+  theme?: ('light' | 'dark' | 'sand') | null;
+  /**
+   * Необязательно. Например: «Отдых на Волге».
+   */
+  eyebrow?: string | null;
+  title: string;
+  description?: string | null;
+  items?:
+    | {
+        title: string;
+        price: string;
+        text?: string | null;
+        featured?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  buttons?:
+    | {
+        label: string;
+        url: string;
+        variant?: ('primary' | 'secondary' | 'link') | null;
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pricing';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "StaysBlock".
  */
 export interface StaysBlock {
@@ -444,6 +487,8 @@ export interface StaysBlock {
         summary?: string | null;
         price?: string | null;
         capacity?: number | null;
+        bedrooms?: number | null;
+        priceNote?: string | null;
         features?:
           | {
               text?: string | null;
@@ -566,6 +611,8 @@ export interface ActivitiesBlock {
         image?: (number | null) | Media;
         title: string;
         text?: string | null;
+        price?: string | null;
+        url?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -652,6 +699,7 @@ export interface PromoBlock {
     | {
         label: string;
         url: string;
+        variant?: ('primary' | 'secondary' | 'link') | null;
         newTab?: boolean | null;
         id?: string | null;
       }[]
@@ -685,6 +733,7 @@ export interface ContactsBlock {
     | {
         label: string;
         url: string;
+        variant?: ('primary' | 'secondary' | 'link') | null;
         newTab?: boolean | null;
         id?: string | null;
       }[]
@@ -1283,6 +1332,7 @@ export interface PagesSelect<T extends boolean = true> {
         splitContent?: T | SplitContentBlockSelect<T>;
         featureGrid?: T | FeatureGridBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
+        pricing?: T | PricingBlockSelect<T>;
         stays?: T | StaysBlockSelect<T>;
         mapPlan?: T | MapPlanBlockSelect<T>;
         locationMap?: T | LocationMapBlockSelect<T>;
@@ -1317,6 +1367,8 @@ export interface SiteHeroBlockSelect<T extends boolean = true> {
   title?: T;
   description?: T;
   image?: T;
+  season?: T;
+  composition?: T;
   height?: T;
   overlay?: T;
   buttons?:
@@ -1324,6 +1376,7 @@ export interface SiteHeroBlockSelect<T extends boolean = true> {
     | {
         label?: T;
         url?: T;
+        variant?: T;
         newTab?: T;
         id?: T;
       };
@@ -1348,6 +1401,7 @@ export interface SplitContentBlockSelect<T extends boolean = true> {
     | {
         label?: T;
         url?: T;
+        variant?: T;
         newTab?: T;
         id?: T;
       };
@@ -1400,6 +1454,37 @@ export interface GalleryBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PricingBlock_select".
+ */
+export interface PricingBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  theme?: T;
+  eyebrow?: T;
+  title?: T;
+  description?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        price?: T;
+        text?: T;
+        featured?: T;
+        id?: T;
+      };
+  buttons?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        variant?: T;
+        newTab?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "StaysBlock_select".
  */
 export interface StaysBlockSelect<T extends boolean = true> {
@@ -1416,6 +1501,8 @@ export interface StaysBlockSelect<T extends boolean = true> {
         summary?: T;
         price?: T;
         capacity?: T;
+        bedrooms?: T;
+        priceNote?: T;
         features?:
           | T
           | {
@@ -1497,6 +1584,8 @@ export interface ActivitiesBlockSelect<T extends boolean = true> {
         image?: T;
         title?: T;
         text?: T;
+        price?: T;
+        url?: T;
         id?: T;
       };
   id?: T;
@@ -1562,6 +1651,7 @@ export interface PromoBlockSelect<T extends boolean = true> {
     | {
         label?: T;
         url?: T;
+        variant?: T;
         newTab?: T;
         id?: T;
       };
@@ -1588,6 +1678,7 @@ export interface ContactsBlockSelect<T extends boolean = true> {
     | {
         label?: T;
         url?: T;
+        variant?: T;
         newTab?: T;
         id?: T;
       };

@@ -24,6 +24,17 @@ const sectionSettings: Field[] = [
 const buttonFields: Field[] = [
   { name: 'label', label: 'Текст кнопки', type: 'text', required: true },
   { name: 'url', label: 'Ссылка', type: 'text', required: true },
+  {
+    name: 'variant',
+    label: 'Стиль кнопки',
+    type: 'select',
+    defaultValue: 'primary',
+    options: [
+      { label: 'Основная', value: 'primary' },
+      { label: 'Вторичная', value: 'secondary' },
+      { label: 'Текстовая ссылка', value: 'link' },
+    ],
+  },
   { name: 'newTab', label: 'Открывать в новой вкладке', type: 'checkbox' },
 ]
 
@@ -56,6 +67,17 @@ function block(slug: string, singular: string, fields: Field[]): Block {
 
 export const SiteHero = block('siteHero', 'Первый экран', [
   image,
+  { name: 'season', label: 'Сезонная подпись', type: 'text' },
+  {
+    name: 'composition',
+    label: 'Композиция первого экрана',
+    type: 'select',
+    defaultValue: 'full',
+    options: [
+      { label: 'Широкое изображение', value: 'full' },
+      { label: 'Текст и фотография рядом', value: 'split' },
+    ],
+  },
   {
     name: 'height',
     label: 'Высота',
@@ -132,6 +154,22 @@ export const Gallery = block('gallery', 'Фотогалерея', [
   },
 ])
 
+export const Pricing = block('pricing', 'Тарифы и цены', [
+  {
+    name: 'items',
+    label: 'Тарифы',
+    type: 'array',
+    minRows: 1,
+    fields: [
+      { name: 'title', label: 'Название', type: 'text', required: true },
+      { name: 'price', label: 'Цена', type: 'text', required: true },
+      { name: 'text', label: 'Срок или условие', type: 'textarea' },
+      { name: 'featured', label: 'Выделить тариф', type: 'checkbox' },
+    ],
+  },
+  buttons,
+])
+
 export const Stays = block('stays', 'Варианты размещения', [
   {
     name: 'items',
@@ -144,6 +182,8 @@ export const Stays = block('stays', 'Варианты размещения', [
       { name: 'summary', label: 'Краткое описание', type: 'textarea' },
       { name: 'price', label: 'Цена / подпись цены', type: 'text' },
       { name: 'capacity', label: 'Количество гостей', type: 'number', min: 1 },
+      { name: 'bedrooms', label: 'Количество спален', type: 'number', min: 0 },
+      { name: 'priceNote', label: 'Цена / условия', type: 'textarea' },
       { name: 'features', label: 'Характеристики', type: 'array', fields: [{ name: 'text', label: 'Характеристика', type: 'text' }] },
       {
         name: 'yclientsServiceId',
@@ -253,7 +293,15 @@ export const Activities = block('activities', 'Активности и инфр�
     name: 'items',
     label: 'Активности',
     type: 'array',
-    fields: [image, { name: 'title', label: 'Название', type: 'text', required: true }, { name: 'text', label: 'Описание', type: 'textarea' }],
+    fields: [
+      image,
+      { name: 'title', label: 'Название', type: 'text', required: true },
+      { name: 'text', label: 'Описание', type: 'textarea' },
+      { name: 'season', label: 'Сезонная подпись', type: 'text' },
+      { name: 'actionLabel', label: 'Подпись действия', type: 'text' },
+      { name: 'price', label: 'Подпись цены', type: 'text' },
+      { name: 'url', label: 'Ссылка на страницу', type: 'text' },
+    ],
   },
 ])
 
@@ -329,6 +377,7 @@ export const pageBuilderBlocks: Block[] = [
   SplitContent,
   FeatureGrid,
   Gallery,
+  Pricing,
   Stays,
   MapPlan,
   LocationMap,

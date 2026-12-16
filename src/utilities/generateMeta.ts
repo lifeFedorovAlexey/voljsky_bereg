@@ -8,7 +8,7 @@ import { getServerSideURL } from './getURL'
 const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   const serverUrl = getServerSideURL()
 
-  let url = serverUrl + '/ienevo-sunset-hero.jpg'
+  let url = serverUrl + '/ienevo-river-pier.jpg'
 
   if (image && typeof image === 'object' && 'url' in image) {
     const ogUrl = image.sizes?.og?.url
@@ -26,11 +26,11 @@ export const generateMeta = async (args: {
 
   const ogImage = getImageURL(doc?.meta?.image)
 
-  const title = doc?.meta?.title
-    ? doc.meta.title + ' | Иенево. Берег'
-    : doc && 'title' in doc && doc.title
-      ? `${doc.title} | Иенево. Берег`
-      : 'Иенево. Берег — коттеджный посёлок на Волге'
+  const pageTitle = doc?.meta?.title || doc?.title
+  const brand = 'Иенево. Берег'
+  const title = pageTitle
+    ? pageTitle.includes(brand) ? pageTitle : `${pageTitle} | ${brand}`
+    : `${brand} — коттеджный посёлок на Волге`
 
   return {
     description: doc?.meta?.description,
