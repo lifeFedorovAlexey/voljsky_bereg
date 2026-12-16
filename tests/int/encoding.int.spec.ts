@@ -18,7 +18,8 @@ describe('UTF-8 content integrity', () => {
     const serialized = JSON.stringify(seedContent)
 
     expect(serialized).toContain('Иенево. Берег')
-    expect(serialized).toContain('+7 (930) 165-13-29')
+    expect(serialized.replaceAll('‑', '-')).toContain('+7 (930) 165-13-29')
+    expect(serialized).toContain('tel:+79301651329')
     expect(serialized).not.toContain('Волжский берег')
     expect(serialized).not.toContain('+7 (900) 000-00-00')
   })

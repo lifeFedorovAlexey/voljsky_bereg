@@ -31,7 +31,7 @@ pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 base=http://127.0.0.1:3100
 curl -fsS --retry 15 --retry-connrefused --retry-delay 1 --max-time 90 \
-  -X POST -H "Authorization: Bearer $BOOTSTRAP_SEED_SECRET" "$base/next/seed" | \
+  -X POST -H "Authorization: Bearer $BOOTSTRAP_SEED_SECRET" "$base/next/seed?pages=home,stays,banya,activities,contacts" | \
   node -e 'const r=JSON.parse(require("fs").readFileSync(0)); if(!r.success || r.pages.length!==5 || !r.media)process.exit(1); console.log(r)'
 for path in / /stays /banya /activities /contacts; do
   curl -fsS --max-time 20 "$base$path" -o "$RUNNER_TEMP/check.html"

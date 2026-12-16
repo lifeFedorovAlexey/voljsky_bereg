@@ -59,7 +59,7 @@ activated=1
 systemctl restart "$service"
 wait_for_server
 if [[ -n "$seed" ]]; then
-  curl -fsS --max-time 150 -X POST -H "Authorization: Bearer $seed" "$base/next/seed" | grep -q '"success":true'
+  curl -fsS --max-time 150 -X POST -H "Authorization: Bearer $seed" "$base/next/seed?pages=home,stays,banya,activities,contacts" | grep -q '"success":true'
   sed -i '/^BOOTSTRAP_SEED_SECRET=/d' "$envfile"
   systemctl restart "$service"
   wait_for_server
