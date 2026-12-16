@@ -94,8 +94,28 @@ jobs:
           ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keydir/hosts" \
             -i "$keydir/id" "ienevo-deploy@$HOST" "$GITHUB_SHA" < ienevo.tar.gz
-      - name: Check public HTTPS
+      - name: Verify all routes through Nginx on the configured server
+        env:
+          HOST: ${{ vars.IENEVO_TIMEWEB_IP }}
         run: |
+          set -euo pipefail
+          domain=ienevo-bereg.ru
           for path in / /stays /banya /contacts /activities; do
-            curl -fsS --max-time 20 --retry 3 "https://ienevo-bereg.ru$path" -o /dev/null
+            curl -fsSL --resolve "$domain:80:$HOST" --resolve "$domain:443:$HOST" \
+              --max-time 20 --retry 2 "http://$domain$path" -o "$RUNNER_TEMP/page.html"
+            grep -q '<h1' "$RUNNER_TEMP/page.html"
           done
+      - name: Check public HTTPS after initial DNS and certificate propagation
+        env:
+          HOST: ${{ vars.IENEVO_TIMEWEB_IP }}
+          REQUIRE_TLS: ${{ vars.IENEVO_REQUIRE_TLS }}
+        run: |
+          domain=ienevo-bereg.ru
+          status=$(curl --resolve "$domain:80:$HOST" --max-time 15 -sS -o /dev/null -w '%{http_code}' "http://$domain/")
+          if [[ "$status" == 200 && "$REQUIRE_TLS" != true ]]; then
+            echo "::warning::HTTP release verified. Public HTTPS still pending DNS or certificate."
+            echo "HTTPS pending initial certificate" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          curl -fsS --max-time 20 --retry 3 "https://$domain/" -o "$RUNNER_TEMP/home.html"
+          grep -q '<h1' "$RUNNER_TEMP/home.html"
