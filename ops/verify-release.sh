@@ -5,16 +5,19 @@ set -Eeuo pipefail
 : "${RUNNER_TEMP:?Run in CI}"
 for script in ops/*.sh; do bash -n "$script"; done
 bundle=$(mktemp -d "$RUNNER_TEMP/ienevo-release.XXXXXXXX")
-cp -a .next/standalone/. "$bundle/"
+cp -a .next/standalone/{server.js,package.json,node_modules,.next} "$bundle/"
 cp -a .next/static "$bundle/.next/"
-cp -a public "$bundle/"
+# Payload may create public/media at startup, even before the first upload.
+git archive HEAD -- public | tar -xf - -C "$bundle"
+cp public/robots.txt public/sitemap*.xml "$bundle/public/"
 mkdir -p "$bundle/photo-source/site/curated"
 cp photo-source/site/curated/*.webp "$bundle/photo-source/site/curated/"
 pg() { docker exec -i "$PG_CONTAINER" "$@"; }
 pg pg_dump -U builder -d ienevo_ci --schema-only --no-owner --no-privileges > "$bundle/initial.sql"
 grep -q 'CREATE TABLE public.pages ' "$bundle/initial.sql"
-if find "$bundle" -not -path '*/node_modules/*' \( -name '*.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' -o -name '*.docx' -o -name '*.pdf' -o -path "$bundle/public/media" -o -name raw \) -print -quit | grep -q .; then
-  echo 'Unexpected local data or persistent media in release' >&2
+blocked=$(find "$bundle" -not -path '*/node_modules/*' \( -name '*.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' -o -name '*.docx' -o -name '*.pdf' -o -path "$bundle/public/media" -o -name raw \) -print -quit)
+if [[ -n "$blocked" ]]; then
+  echo "Unexpected release path: ${blocked#"$bundle"/}" >&2
   exit 1
 fi
 tar -czf ienevo.tar.gz -C "$bundle" .
