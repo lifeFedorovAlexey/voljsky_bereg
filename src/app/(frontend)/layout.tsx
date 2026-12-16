@@ -18,8 +18,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html className={`${display.variable} ${body.variable}`} lang="ru" suppressHydrationWarning>
       <head>
         <InitTheme />
-        <link href="/favicon.ico" rel="icon" sizes="32x32" />
-        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link href="/favicon.ico" rel="icon" sizes="16x16 32x32 48x48" />
+        <link href="/favicon.png" rel="icon" type="image/png" sizes="120x120" />
+        <link href="/favicon.svg" rel="icon" type="image/svg+xml" sizes="any" />
+        <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
       </head>
       <body>
         <Providers>
