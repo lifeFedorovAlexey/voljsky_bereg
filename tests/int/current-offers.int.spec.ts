@@ -1,11 +1,14 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { currentOffers } from '@/collections/Pages/currentOffers'
 import { blockRenderers } from '@/modules/page-builder/renderers'
 import type { Page, PricingBlock } from '@/payload-types'
 import content from '@/seed/content.json'
+
+// Distinguish client-side routing from a plain anchor in the rendered markup.
+vi.mock('next/link', () => ({ default: 'test-router-link' }))
 
 const saved = (slug: string, layout: Page['layout']) => ({ slug, layout }) as Page
 const priceBlock = (anchor: string, prices: string[]): PricingBlock => ({
@@ -41,7 +44,7 @@ describe('Service content on existing and new sites', () => {
     const html = displayPrices(page)
     for (const text of ['1–3 января', 'С 4 января', '15 000', '20 000', '2 суток']) expect(html).toContain(text)
     expect(html).not.toContain('10 000')
-    expect(html).toContain('href="/stays#booking"')
+    expect(html).toMatch(/<a [^>]*href="\/stays#booking"[^>]*>Подобрать даты<\/a>/)
     expect(page.layout[1]).toMatchObject({ ...form, description: expect.stringContaining('звонка') })
   })
 

@@ -138,11 +138,17 @@ const getMediaAlt = (resource?: number | MediaResource | null) =>
 const Buttons = ({ items }: { items?: ButtonData[] | null }) =>
   Array.isArray(items) && items.length ? (
     <div className="vb-buttons">
-      {items.map((item, index) => (
-        <Link className={`vb-button${item.variant === 'secondary' ? ' vb-button--secondary' : item.variant === 'link' ? ' vb-button--link' : ''}`} href={item.url || '#'} key={item.id || index} target={item.newTab ? '_blank' : undefined}>
-          {item.label}
-        </Link>
-      ))}
+      {items.map((item, index) => {
+        const href = item.url || '#'
+        // Native navigation replaces an existing fragment even on the first hydrated click.
+        const ButtonLink = href.includes('#') ? 'a' : Link
+        const variant = item.variant === 'secondary' ? ' vb-button--secondary' : item.variant === 'link' ? ' vb-button--link' : ''
+        return (
+          <ButtonLink className={`vb-button${variant}`} href={href} key={item.id || index} target={item.newTab ? '_blank' : undefined}>
+            {item.label}
+          </ButtonLink>
+        )
+      })}
     </div>
   ) : null
 
