@@ -359,7 +359,7 @@
           "buttons": [
             {
               "label": "Посмотреть домики",
-              "url": "#stays",
+              "url": "/stays#stays",
               "variant": "link",
               "newTab": false
             }
@@ -422,7 +422,7 @@
           "buttons": [
             {
               "label": "Подобрать даты",
-              "url": "#booking",
+              "url": "/stays#booking",
               "variant": "primary",
               "newTab": false
             }

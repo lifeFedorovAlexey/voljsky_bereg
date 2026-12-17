@@ -41,6 +41,7 @@ describe('Service content on existing and new sites', () => {
     const html = displayPrices(page)
     for (const text of ['1–3 января', 'С 4 января', '15 000', '20 000', '2 суток']) expect(html).toContain(text)
     expect(html).not.toContain('10 000')
+    expect(html).toContain('href="/stays#booking"')
     expect(page.layout[1]).toMatchObject({ ...form, description: expect.stringContaining('звонка') })
   })
 
