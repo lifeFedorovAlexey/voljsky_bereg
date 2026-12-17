@@ -418,6 +418,11 @@ body { background: var(--vb-color-bg); color: var(--vb-color-text); font-family:
 .vb-section { padding-block: var(--vb-section-space); background: var(--vb-color-bg); }
 .vb-hero--text-only + .vb-section { padding-top: 20px; }
 #house-prices { background: var(--vb-color-surface-muted); }
+#bath-january { background: var(--vb-color-surface-muted); }
+#prices .vb-pricing-card p { white-space: pre-line; }
+@media (min-width: 961px) {
+  #prices .vb-pricing-card { grid-template-columns: minmax(0, 1fr) minmax(150px, .6fr) minmax(0, 1.7fr); }
+}
 .vb-section--sand { background: var(--vb-color-surface-muted); }
 .vb-section--dark { background: var(--vb-color-dark); color: var(--vb-color-on-dark); }
 .vb-section__header { max-width: 70rem; }

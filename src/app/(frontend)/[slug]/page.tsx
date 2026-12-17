@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation'
 import React, { cache } from 'react'
 
 
+import { currentOffers } from '@/collections/Pages/currentOffers'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 
 import { generateMeta } from '@/utilities/generateMeta'
@@ -114,5 +115,6 @@ const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
     },
   })
 
-  return result.docs?.[0] || null
+  const page = result.docs[0]
+  return page && !draft ? currentOffers(page) : page || null
 })
