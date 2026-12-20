@@ -183,3 +183,125 @@ it('deduplicates shared requests for one day, isolates missing offers, never cac
   q.set('time', '13:30')
   await expect(inspectDay(read as Read, q, now)).rejects.toThrow()
 })
+
+describe('Moscow midnight and actual partner failures', () => {
+  const today = '2026-12-20',
+    tomorrow = '2026-12-21'
+  const late = Date.parse(today + 'T23:59:59+03:00')
+  const after = Date.parse(tomorrow + 'T00:00:01+03:00')
+  const all = new URLSearchParams({ kind: 'all', hours: '3' })
+  it('returns an unpriced empty day for each service, preserves tomorrow and never asks for past midnight', async () => {
+    const base = sample(tomorrow)
+    const paths: string[] = []
+    const read = (async (path: string) => {
+      paths.push(path)
+      if (path.includes('/book_times/')) return []
+      if (path.includes('/book_services/')) throw Error('422')
+      return base(path)
+    }) as Read
+    const result = await inspectDay(read, all, late)
+    for (const row of Object.values(result))
+      expect(row).toMatchObject({
+        date: today,
+        amount: null,
+        slot: null,
+        times: [],
+        reason: 'empty',
+      })
+    expect(result.bath?.dates).toEqual([tomorrow])
+    expect(paths.some((p) => p.includes('/book_services/'))).toBe(false)
+  })
+  it('allows genuine tomorrow midnight before rollover and only future slots afterwards', async () => {
+    const base = sample(tomorrow)
+    const paths: string[] = []
+    const read = (async (path: string) => {
+      paths.push(path)
+      if (path.includes('/book_times/'))
+        return ['00:00', '00:30'].map((time) => ({
+          time,
+          datetime: tomorrow + 'T' + time + ':00+03:00',
+          seance_length: 10800,
+        }))
+      return base(path)
+    }) as Read
+    expect(await inspectLive(read, query(tomorrow), late)).toMatchObject({
+      date: tomorrow,
+      slot: '00:00',
+      amount: 100,
+    })
+    expect(await inspectLive(read, new URLSearchParams('kind=bath&hours=3'), after)).toMatchObject({
+      date: tomorrow,
+      slot: '00:30',
+      amount: 100,
+    })
+    expect(
+      paths
+        .filter((p) => p.includes('/book_services/'))
+        .map((p) => decodeURIComponent(p.split('datetime=')[1])),
+    ).toEqual([tomorrow + 'T00:00:00+03:00', tomorrow + 'T00:30:00+03:00'])
+    await expect(inspectLive(read, query(today), after)).rejects.toThrow()
+  })
+  it('isolates one failed service and rejects malformed or failed upstream results', async () => {
+    const base = sample(tomorrow)
+    const read = (async (path: string) => {
+      if (path.includes('/book_times/')) {
+        if (path.includes('34609785')) throw Error()
+        return []
+      }
+      return base(path)
+    }) as Read
+    const batch = await inspectDay(read, all, late)
+    expect(batch.tub).toBeNull()
+    expect(batch.bath?.reason).toBe('empty')
+    expect(batch.gazebo?.reason).toBe('empty')
+    const malformed = (async (path: string) =>
+      path.includes('/book_times/') ? {} : base(path)) as Read
+    await expect(inspectDay(malformed, all, late)).rejects.toThrow()
+    const failure = (async (path: string) => {
+      if (path.includes('/book_services/')) throw Error('422')
+      return base(path)
+    }) as Read
+    await expect(inspectLive(failure, query(tomorrow), late)).rejects.toThrow()
+  })
+})
+it.each([
+  [200, true, 200],
+  [200, false, 502],
+  [422, false, 502],
+  [503, false, 502],
+])(
+  'distinguishes empty book_times HTTP %i success=%s from errors',
+  async (status, success, expected) => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-20T23:40:00+03:00'))
+    const base = sample('2026-12-21')
+    const http = vi.fn(async (url: string) => {
+      const path = new URL(url).pathname + new URL(url).search
+      if (path.includes('/book_times/')) return Response.json({ success, data: [] }, { status })
+      return Response.json({ success: true, data: await base(path) })
+    })
+    vi.stubEnv('YCLIENTS_PARTNER_TOKEN', 'fixture-only')
+    vi.stubGlobal('fetch', http)
+    try {
+      const res = await route.GET(
+        new Request('https://ienevo-bereg.ru/booking-view-e4eba6a44e444aa0/data?kind=all&hours=3'),
+      )
+      expect(res.status).toBe(expected)
+      expect(http.mock.calls.some(([url]) => url.includes('/book_services/'))).toBe(false)
+      const body = await res.json()
+      if (expected === 200)
+        for (const kind of ['bath', 'tub', 'gazebo'])
+          expect(body[kind]).toMatchObject({
+            date: '2026-12-20',
+            times: [],
+            slot: null,
+            amount: null,
+            reason: 'empty',
+          })
+      else expect(body).toEqual({})
+    } finally {
+      clock.mockRestore()
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+    }
+  },
+)

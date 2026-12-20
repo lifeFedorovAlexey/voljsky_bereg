@@ -128,6 +128,11 @@ export async function inspectLive(
       '/api/v1/book_times/' + branch + '/' + staff + '/' + date + query,
     ),
   ])
+  if (
+    !Array.isArray(raw) ||
+    calendars.some(({ calendar }) => !Array.isArray(calendar.booking_dates))
+  )
+    throw Error()
   // A day must belong to exactly one advertised offer for this physical resource.
   const byDay = new Map<string, Set<number>>()
   for (const { service, calendar } of calendars)
@@ -143,13 +148,35 @@ export async function inspectLive(
     .sort()
   const times = dates.includes(date) ? starts(raw, date, 3, now) : []
   const slot = time ? times.find((t) => t === time) : times[0]
+  // Never manufacture midnight for book_services. A successful empty book_times
+  // response is conclusive without a price query for a non-existent start.
+  if (!slot) {
+    if (raw.length && (!byDay.get(date)?.has(id) || (dates.includes(date) && !times.length)))
+      throw Error()
+    return {
+      today,
+      date,
+      dates: raw.length ? dates : dates.filter((day) => day !== date),
+      hours: 3,
+      stayTiming: stayPreferences(now),
+      title: serviceNames[kind],
+      image: null,
+      times: [],
+      slot: null,
+      amount: null,
+      extra: null,
+      terms: [],
+      houseTerms: [],
+      reason: 'empty',
+    }
+  }
   const catalog = await read<{ services: Service[] }>(
     '/api/v1/book_services/' +
       branch +
       '?staff_id=' +
       staff +
       '&datetime=' +
-      encodeURIComponent(date + 'T' + (slot ?? time ?? '00:00') + ':00+03:00'),
+      encodeURIComponent(date + 'T' + slot + ':00+03:00'),
   )
   const matches = catalog.services.filter((s) => candidates.includes(s.id) && s.active === 1)
   const s = matches[0]
@@ -183,7 +210,7 @@ export async function inspectLive(
     validId(s.price_min) &&
     s.discount === 0 &&
     s.prepaid === 'forbidden'
-  const reason = !slot ? 'empty' : !agreed ? 'price' : null
+  const reason = !agreed ? 'price' : null
   const approved = reason ? [] : lines.filter((l) => !/(январ|декабр)/iu.test(l))
   return {
     image:
@@ -204,7 +231,7 @@ export async function inspectLive(
     houseTerms: widgetLines(house?.comment).filter((l) => !/(звонка|администратор)/iu.test(l)),
     extra: null,
     reason,
-    slot: reason ? null : (slot ?? null),
+    slot: reason ? null : slot,
   }
 }
 
