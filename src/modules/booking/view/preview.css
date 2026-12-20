@@ -318,3 +318,24 @@
 body:has(.booking-review) .vb-header a[href='/contacts#booking'] {
   display: none;
 }
+.booking-review .panels h3[aria-busy='true']::after {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 12px;
+  height: 12px;
+  margin-left: 8px;
+  border: 2px solid #c3e3ce;
+  border-top-color: #486858;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .booking-review .panels h3[aria-busy='true']::after {
+    animation: booking-check 0.8s linear infinite;
+  }
+}
+@keyframes booking-check {
+  to {
+    transform: rotate(360deg);
+  }
+}

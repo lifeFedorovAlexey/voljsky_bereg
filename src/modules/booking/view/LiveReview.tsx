@@ -90,17 +90,29 @@ export function LiveReview() {
   const [offers, update] = useState<DayOffers>()
   const [context, remember] = useState<Inspection>()
   const [version, retry] = useState(0)
-  const [pending, wait] = useState<Kind>()
-  const slotRequest = useRef<AbortController | null>(null)
+  const [pending, wait] = useState<Partial<Record<Kind, string>>>({})
+  const requests = useRef<Partial<Record<Kind, AbortController>>>({})
+  const completed = useRef<Partial<Record<Kind, Inspection | null>>>({})
+  const panels = useRef<HTMLDivElement>(null)
+  const [reserved, reserve] = useState<number>()
   const calendar =
     offers?.[kind] || (context && { ...context, date: date || context.date, dates: [] })
   function reset() {
-    slotRequest.current?.abort()
-    wait(undefined)
+    Object.values(requests.current).forEach((request) => request.abort())
+    requests.current = {}
+    completed.current = {}
+    wait({})
     update(undefined)
     expand(false)
   }
+  useEffect(
+    () => () => {
+      Object.values(requests.current).forEach((request) => request.abort())
+    },
+    [],
+  )
   useEffect(() => {
+    const atStart = { ...completed.current }
     const controller = new AbortController()
     const signal = controller.signal
     const expiry = setTimeout(reset, 10000)
@@ -112,6 +124,16 @@ export function LiveReview() {
         if (!first || variants.some((k) => result[k] && result[k]?.date !== (date || first.date)))
           throw Error()
         clearTimeout(expiry)
+        // A later per-slot result must win over an older automatic day refresh.
+        for (const k of variants) {
+          const checked = completed.current[k]
+          if (
+            checked !== undefined &&
+            checked !== atStart[k] &&
+            (!checked || checked.date === first.date)
+          )
+            result[k] = checked
+        }
         update(result)
         remember(first)
         timer = setTimeout(() => {
@@ -126,19 +148,28 @@ export function LiveReview() {
       controller.abort()
       clearTimeout(expiry)
       clearTimeout(timer)
-      slotRequest.current?.abort()
-      wait(undefined)
     }
   }, [date, version])
-  async function pick(k: Kind, day: string, t: string) {
-    slotRequest.current?.abort()
+  function pick(k: Kind, day: string, t: string) {
+    if (pending[k] === t) return
+    requests.current[k]?.abort()
+    if (offers?.[k]?.slot === t) {
+      wait((prev) => ({ ...prev, [k]: undefined }))
+      return
+    }
     const controller = new AbortController()
-    slotRequest.current = controller
-    wait(k)
-    const next = await load(k, day, t, controller.signal).catch(() => null)
-    if (controller.signal.aborted) return
-    wait(undefined)
-    update((prev) => prev && { ...prev, [k]: next?.date === day ? next : null })
+    requests.current[k] = controller
+    wait((prev) => ({ ...prev, [k]: t }))
+    // Highlight synchronously. Only the final choice in a burst needs a quote.
+    const timer = setTimeout(async () => {
+      const next = await load(k, day, t, controller.signal).catch(() => null)
+      if (controller.signal.aborted) return
+      wait((prev) => ({ ...prev, [k]: undefined }))
+      const verified = next?.date === day && (!next.slot || next.slot === t) ? next : null
+      completed.current[k] = verified
+      update((prev) => prev && { ...prev, [k]: verified })
+    }, 140)
+    controller.signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
   }
   const today = calendar?.today || ''
   const last = today && shift(today, 180)
@@ -188,6 +219,7 @@ export function LiveReview() {
             choose={(d) => {
               if (d <= lastArrival) setCheckIn(d)
               if (d !== calendar.date) {
+                reserve(all ? undefined : panels.current?.offsetHeight)
                 reset()
                 setDate(d)
               }
@@ -224,15 +256,17 @@ export function LiveReview() {
               </button>
             ))}
           </div>
-          <div className="panels">
+          <div className="panels" ref={panels} style={{ minHeight: offers ? undefined : reserved }}>
             {variants.map((kind) => {
               const data = offers?.[kind]
               const error = data === null
+              const checking = pending[kind]
+              const selected = checking ?? data?.slot
               return (
                 <section key={kind} aria-hidden={kind !== active}>
                   <h2>{data?.title || serviceNames[kind]}</h2>
                   <strong aria-live="polite">
-                    {pending === kind
+                    {checking
                       ? 'Проверяем…'
                       : error
                         ? 'Не удалось проверить стоимость и время'
@@ -257,18 +291,19 @@ export function LiveReview() {
                     </button>
                   )}
                   <ul>{lines(data?.terms)}</ul>
+                  {!offers && <h3 aria-busy="true">Свободное время по МСК</h3>}
                   {data && (
                     <>
-                      <h3>Свободное время по МСК</h3>
+                      <h3 aria-busy={!!checking}>Свободное время по МСК</h3>
                       <div className="options">
                         {data.times.length
                           ? data.times.slice(0, all ? undefined : 6).map((t) => (
                               <button
                                 key={t}
-                                aria-pressed={data.slot === t}
+                                aria-pressed={selected === t}
                                 onClick={() => {
-                                  if (data.slot !== t) {
-                                    void pick(kind, data.date, t)
+                                  if (selected !== t) {
+                                    pick(kind, data.date, t)
                                   }
                                 }}
                               >
