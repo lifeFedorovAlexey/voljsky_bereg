@@ -1,0 +1,305 @@
+.booking-review {
+  max-width: 1160px;
+  margin: auto;
+  padding: 26px 24px 44px;
+  color: #26322f;
+  font: 16px/1.45 var(--vb-font-body, Arial, sans-serif);
+  & * {
+    box-sizing: border-box;
+  }
+  & h1,
+  & h2 {
+    font: 600 clamp(24px, 2vw, 28px)/1.2 var(--vb-font-body, system-ui, sans-serif);
+    letter-spacing: -0.015em;
+    margin: 8px 0;
+  }
+  & h2 {
+    font-size: 22px;
+  }
+  & h3 {
+    font-size: 16px;
+    margin: 4px 0 8px;
+    font-weight: 600;
+  }
+  & small {
+    color: #52665e;
+    font-size: 15px;
+    display: block;
+  }
+  & strong {
+    display: block;
+    color: #486850;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 4px 0;
+  }
+  & ul {
+    margin: 10px 0 16px;
+    padding-left: 18px;
+    list-style: disc;
+    text-wrap: pretty;
+  }
+  & .columns {
+    --inset: 22px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+    margin-top: 22px;
+  }
+  & article,
+  & dialog {
+    background: white;
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    color: inherit;
+  }
+  & article {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  & .variants {
+    padding: var(--inset) var(--inset) 0;
+    align-content: flex-start;
+  }
+  & .variants button {
+    white-space: normal;
+  }
+  & .columns section {
+    padding: 0 var(--inset) var(--inset);
+  }
+  @media (min-width: 761px) {
+    & .columns article {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .columns article > div:first-child:not(.variants) {
+      grid-row: 1;
+    }
+    & .columns .variants {
+      grid-row: 2;
+    }
+    & .columns section {
+      grid-row: 3;
+    }
+  }
+  & article + article img {
+    object-position: 50% 56%;
+  }
+  & article img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16/9;
+    flex: none;
+    object-position: 50% 43%;
+    object-fit: cover;
+  }
+  & section {
+    padding: 22px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+  }
+  & button {
+    border: 0;
+    background: #eff3f1;
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  & button:enabled:hover {
+    background: #dce7e1;
+    color: #1c342b;
+  }
+  & :is(button, a, input, summary):focus-visible {
+    outline: 3px solid #b36e12;
+    outline-offset: 1px;
+  }
+  & .cta:disabled {
+    color: #465950;
+    font-weight: 600;
+    cursor: default;
+  }
+  & button:disabled {
+    cursor: default;
+    color: #65746d;
+    background: #f1f4f2;
+  }
+  & .line,
+  & .options {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  & .options {
+    justify-content: flex-start;
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+  & .date {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #e6ede9;
+    text-align: left;
+    padding: 14px 18px;
+    border-radius: 16px;
+    max-width: 100%;
+    & svg {
+      flex: none;
+      color: #385a4c;
+    }
+    & svg:last-child {
+      margin-left: auto;
+    }
+    & small {
+      margin: 0;
+      font-size: 15px;
+    }
+    & .chosen-date {
+      display: block;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    & .chosen-date::first-letter {
+      text-transform: uppercase;
+    }
+  }
+  & dialog .date,
+  & section .date {
+    padding: 12px;
+    gap: 8px;
+    & .chosen-date {
+      font-size: 17px;
+    }
+  }
+  & dialog {
+    margin: auto;
+    width: min(410px, 96vw);
+    padding: 19px;
+    max-height: 90dvh;
+    overflow: auto;
+  }
+  & dialog::backdrop {
+    background: #182c27a8;
+  }
+  & dialog p {
+    margin: 16px 0;
+  }
+  & .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    text-align: center;
+    margin-top: 14px;
+  }
+  & .days button {
+    padding: 0;
+    border: 0;
+  }
+  & .days button:disabled {
+    color: #97a49f;
+  }
+  & .free {
+    background: #c3e3ce;
+    font-weight: 600;
+  }
+  & section > small:last-of-type {
+    margin-bottom: 14px;
+  }
+  & .cta {
+    width: 100%;
+    margin: auto 0 0;
+    min-height: 48px;
+  }
+  & button[aria-pressed='true']:hover,
+  & button[aria-pressed='true'] {
+    background: #486858;
+    color: white;
+  }
+  @media (max-width: 760px) {
+    padding: 26px 12px;
+    & .columns {
+      --inset: 15px;
+      row-gap: 22px;
+      grid-template-columns: 1fr;
+    }
+    & section {
+      padding: 15px;
+    }
+    & .date {
+      width: 100%;
+      padding: 12px;
+      gap: 10px;
+      & .chosen-date {
+        font-size: 17px;
+      }
+    }
+  }
+}
+.booking-review .stay-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.booking-review section .stay-range .date {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  gap: 4px;
+  border-radius: 12px;
+}
+.booking-review .stay-range .date svg:first-child {
+  display: none;
+}
+.booking-review section .stay-range .date .chosen-date {
+  font-size: 16px;
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .booking-review section .stay-range .date {
+    padding: 9px 7px;
+  }
+  .booking-review .stay-range .date svg:last-child {
+    width: 14px;
+  }
+}
+
+.booking-review dialog .dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.booking-review dialog .month-heading {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.booking-review dialog .dialog-close {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+}
+
+/* Keep the existing navigation, omit the booking shortcuts on this page only. */
+body:has(.booking-review) .vb-header a[href='/contacts#booking'] {
+  display: none;
+}
