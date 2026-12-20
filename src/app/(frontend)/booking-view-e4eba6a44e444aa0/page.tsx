@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import type { Metadata } from 'next'
 import { LiveReview } from '@/modules/booking/view/LiveReview'
 
@@ -22,6 +23,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
   referrer: 'no-referrer',
 }
+const requestTime = cache(() => Date.now())
+
 export default function BookingView() {
-  return <LiveReview />
+  return <LiveReview serverNow={requestTime()} />
 }

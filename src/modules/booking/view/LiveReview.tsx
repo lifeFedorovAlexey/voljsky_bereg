@@ -1,10 +1,11 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import { Calendar } from './Calendar'
-import { shift, variants, type Kind } from './availability'
+import { localDay, shift, variants, type Kind } from './availability'
 import type { Inspection, DayOffers } from './live'
 import { serviceNames } from './widgetCopy'
 import './preview.css'
+import { stayPreferences } from './stayTiming'
 import { houses } from './houseInfo'
 async function load<K extends Kind | 'all'>(
   kind: K,
@@ -78,7 +79,7 @@ function Photo({
     />
   )
 }
-export function LiveReview() {
+export function LiveReview({ serverNow }: { serverNow: number }) {
   const [homeIndex, showHome] = useState(0)
   const home = houses[homeIndex]
   const [kind, select] = useState<Kind>('bath')
@@ -88,15 +89,21 @@ export function LiveReview() {
   const [ready, decoded] = useState<Partial<Record<Kind, boolean>>>({})
   const [all, expand] = useState(false)
   const [offers, update] = useState<DayOffers>()
-  const [context, remember] = useState<Inspection>()
+  // Date navigation must not depend on having a quote for today.
+  const [context, remember] = useState<
+    Pick<Inspection, 'today' | 'date' | 'stayTiming' | 'houseTerms'>
+  >(() => ({
+    today: localDay(serverNow),
+    date: localDay(serverNow),
+    stayTiming: stayPreferences(serverNow),
+  }))
   const [version, retry] = useState(0)
   const [pending, wait] = useState<Partial<Record<Kind, string>>>({})
   const requests = useRef<Partial<Record<Kind, AbortController>>>({})
   const completed = useRef<Partial<Record<Kind, Inspection | null>>>({})
   const panels = useRef<HTMLDivElement>(null)
   const [reserved, reserve] = useState<number>()
-  const calendar =
-    offers?.[kind] || (context && { ...context, date: date || context.date, dates: [] })
+  const calendar = offers?.[kind] || { ...context, date: date || context.date, dates: [] }
   function reset() {
     Object.values(requests.current).forEach((request) => request.abort())
     requests.current = {}
