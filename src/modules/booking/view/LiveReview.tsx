@@ -1,17 +1,17 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Calendar } from './Calendar'
 import { shift, variants, type Kind } from './availability'
-import type { Inspection } from './live'
+import type { Inspection, DayOffers } from './live'
 import { serviceNames } from './widgetCopy'
 import './preview.css'
 import { houses } from './houseInfo'
-async function load(
-  kind: Kind,
+async function load<K extends Kind | 'all'>(
+  kind: K,
   date: string,
   time = '',
   signal?: AbortSignal,
-): Promise<Inspection> {
+): Promise<K extends Kind ? Inspection : DayOffers> {
   const q = new URLSearchParams({ kind, hours: '3' })
   if (date) q.set('date', date)
   if (time) q.set('time', time)
@@ -23,20 +23,59 @@ async function load(
   if (!response.ok) throw Error()
   return response.json()
 }
-function Photo({ src, alt }: { src?: string | null; alt: string }) {
+const photos = { bath: 34609850, tub: 34609785, gazebo: 34609890, homes: 34610030 }
+function Photo({
+  name,
+  visible,
+  ready,
+}: {
+  name: keyof typeof photos
+  visible: boolean
+  ready?: () => void
+}) {
+  const ref = useRef<HTMLImageElement>(null)
+  const [fallback, setFallback] = useState(false)
+  // A cached image may already have finished before hydration attaches onLoad.
+  useEffect(() => {
+    const image = ref.current
+    if (!image || !ready) return
+    let current = true
+    const done = () => {
+      if (current && image.complete && image.naturalWidth) ready()
+    }
+    const prepare = () => {
+      if (image.decode) void image.decode().then(done, done)
+      else done()
+    }
+    const failed = () => {
+      if (current && !fallback) setFallback(true)
+    }
+    image.addEventListener('load', prepare)
+    image.addEventListener('error', failed)
+    if (image.complete) {
+      if (image.naturalWidth) prepare()
+      else failed()
+    }
+    return () => {
+      current = false
+      image.removeEventListener('load', prepare)
+      image.removeEventListener('error', failed)
+    }
+  }, [ready, fallback])
+  const src = '/booking-view-e4eba6a44e444aa0/' + photos[name]
   return (
-    <div style={{ aspectRatio: '601/280', width: '100%', flex: 'none' }}>
-      {src && (
-        // Exact public gallery file, with no Next image proxy or third-party request.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={src}
-          src={src}
-          alt={alt}
-          style={{ aspectRatio: 'auto', width: '100%', height: 'auto', objectFit: 'contain' }}
-        />
-      )}
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={ref}
+      src={src + (fallback ? '.png' : '.webp')}
+      srcSet={fallback ? undefined : src + '-360.webp 360w, ' + src + '.webp 601w'}
+      sizes="(max-width: 760px) calc(100vw - 24px), (max-width: 1160px) calc(50vw - 35px), 545px"
+      width={601}
+      height={280}
+      loading="eager"
+      alt={name === 'homes' ? 'Спальня из общей карточки домиков' : serviceNames[name]}
+      aria-hidden={!visible}
+    />
   )
 }
 export function LiveReview() {
@@ -46,43 +85,61 @@ export function LiveReview() {
   const [date, setDate] = useState('')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
-  const [time, pick] = useState('')
+  const [ready, decoded] = useState<Partial<Record<Kind, boolean>>>({})
   const [all, expand] = useState(false)
-  const [data, update] = useState<Inspection>()
-  const [calendar, remember] = useState<Inspection>()
-  const [error, fail] = useState(false)
+  const [offers, update] = useState<DayOffers>()
+  const [context, remember] = useState<Inspection>()
   const [version, retry] = useState(0)
-  const [floor, hold] = useState(0)
-  useEffect(() => {
-    const release = () => {
-      if (!window.scrollY) hold(0)
-    }
-    window.addEventListener('scroll', release)
-    return () => window.removeEventListener('scroll', release)
-  }, [])
+  const [pending, wait] = useState<Kind>()
+  const slotRequest = useRef<AbortController | null>(null)
+  const calendar =
+    offers?.[kind] || (context && { ...context, date: date || context.date, dates: [] })
   function reset() {
-    hold(window.scrollY + window.innerHeight)
+    slotRequest.current?.abort()
+    wait(undefined)
     update(undefined)
-    pick('')
     expand(false)
-    fail(false)
   }
   useEffect(() => {
     const controller = new AbortController()
-    load(kind, date, time, controller.signal)
-      .then((x) => {
-        if (controller.signal.aborted) return
-        update(x)
-        remember(x)
+    const signal = controller.signal
+    const expiry = setTimeout(reset, 10000)
+    let timer: ReturnType<typeof setTimeout>
+    load('all', date, '', signal)
+      .then((result) => {
+        if (signal.aborted) return
+        const first = variants.map((k) => result[k]).find(Boolean)
+        if (!first || variants.some((k) => result[k] && result[k]?.date !== (date || first.date)))
+          throw Error()
+        clearTimeout(expiry)
+        update(result)
+        remember(first)
+        timer = setTimeout(() => {
+          retry((n) => n + 1)
+        }, 50000)
       })
       .catch(() => {
-        if (!controller.signal.aborted) {
-          remember(undefined)
-          fail(true)
-        }
+        clearTimeout(expiry)
+        if (!signal.aborted) update({ bath: null, tub: null, gazebo: null })
       })
-    return () => controller.abort()
-  }, [date, kind, time, version])
+    return () => {
+      controller.abort()
+      clearTimeout(expiry)
+      clearTimeout(timer)
+      slotRequest.current?.abort()
+      wait(undefined)
+    }
+  }, [date, version])
+  async function pick(k: Kind, day: string, t: string) {
+    slotRequest.current?.abort()
+    const controller = new AbortController()
+    slotRequest.current = controller
+    wait(k)
+    const next = await load(k, day, t, controller.signal).catch(() => null)
+    if (controller.signal.aborted) return
+    wait(undefined)
+    update((prev) => prev && { ...prev, [k]: next?.date === day ? next : null })
+  }
   const today = calendar?.today || ''
   const last = today && shift(today, 180)
   const lastArrival = last && shift(last, -2)
@@ -95,6 +152,7 @@ export function LiveReview() {
   useEffect(() => {
     if (minimum && checkOut < minimum) setCheckOut(minimum)
   }, [minimum, checkOut])
+  const active = kind
   const fields = calendar && (
     <div className="stay-range">
       <Calendar
@@ -118,7 +176,7 @@ export function LiveReview() {
   const lines = (terms?: string[]) =>
     terms?.map((t) => <li key={t}>{t.replace(/(\d) (?=\d{3}\b|₽)/g, '$1\u00a0')}</li>)
   return (
-    <main className="booking-review" style={{ minHeight: floor, overflowAnchor: 'none' }}>
+    <main className="booking-review">
       <div className="line">
         <div>
           <small>Только просмотр · Запись отключена</small>
@@ -140,23 +198,24 @@ export function LiveReview() {
       </div>
       <div className="columns">
         <article>
-          <Photo
-            src={
-              data?.image ||
-              '/booking-view-e4eba6a44e444aa0/' +
-                { bath: 34609850, tub: 34609785, gazebo: 34609890 }[kind] +
-                '.png'
-            }
-            alt={data?.title || ''}
-          />
+          <div className="photos">
+            {variants.map((k) => (
+              <Photo
+                key={k}
+                name={k}
+                visible={kind === k}
+                ready={ready[k] ? undefined : () => decoded((prev) => ({ ...prev, [k]: true }))}
+              />
+            ))}
+          </div>
           <div className="options variants" role="group" aria-label="Баня и беседка">
             {variants.map((k) => (
               <button
                 key={k}
+                disabled={!ready[k] && kind !== k}
                 aria-pressed={kind === k}
                 onClick={() => {
                   if (kind !== k) {
-                    reset()
                     select(k)
                   }
                 }}
@@ -165,73 +224,80 @@ export function LiveReview() {
               </button>
             ))}
           </div>
-          <section>
-            <h2>{data?.title || serviceNames[kind]}</h2>
-            <strong aria-live="polite">
-              {error
-                ? 'Не удалось проверить стоимость и время'
-                : !data
-                  ? 'Проверяем…'
-                  : data.amount
-                    ? data.amount.toLocaleString('ru-RU') + ' ₽ за ' + data.hours + ' ч'
-                    : data.reason === 'holiday'
-                      ? 'Праздничная цена не подтверждена'
-                      : data.reason === 'empty'
-                        ? 'На это время нет предложения'
-                        : 'Цена не подтверждена'}
-            </strong>
-            {error && (
-              <button
-                onClick={() => {
-                  reset()
-                  retry(version + 1)
-                }}
-              >
-                Попробовать снова
-              </button>
-            )}
-            <ul>{lines(data?.terms)}</ul>
-            {data && (
-              <>
-                <h3>Свободное время по МСК</h3>
-                <div className="options">
-                  {data.times.length
-                    ? data.times.slice(0, all ? undefined : 6).map((t) => (
-                        <button
-                          key={t}
-                          aria-pressed={data.slot === t}
-                          onClick={() => {
-                            if (data.slot !== t) {
-                              hold(window.scrollY + window.innerHeight)
-                              update(undefined)
-                              pick(t)
-                            }
-                          }}
-                        >
-                          {t}
-                        </button>
-                      ))
-                    : 'Свободных стартов нет'}
-                  {data.times.length > 6 && (
-                    <button onClick={() => expand(!all)}>
-                      {all ? 'Свернуть' : 'Показать всё время'}
+          <div className="panels">
+            {variants.map((kind) => {
+              const data = offers?.[kind]
+              const error = data === null
+              return (
+                <section key={kind} aria-hidden={kind !== active}>
+                  <h2>{data?.title || serviceNames[kind]}</h2>
+                  <strong aria-live="polite">
+                    {pending === kind
+                      ? 'Проверяем…'
+                      : error
+                        ? 'Не удалось проверить стоимость и время'
+                        : !data
+                          ? 'Проверяем…'
+                          : data.amount
+                            ? data.amount.toLocaleString('ru-RU') + ' ₽ за ' + data.hours + ' ч'
+                            : data.reason === 'holiday'
+                              ? 'Праздничная цена не подтверждена'
+                              : data.reason === 'empty'
+                                ? 'На это время нет предложения'
+                                : 'Цена не подтверждена'}
+                  </strong>
+                  {error && (
+                    <button
+                      onClick={() => {
+                        reset()
+                        retry(version + 1)
+                      }}
+                    >
+                      Попробовать снова
                     </button>
                   )}
-                </div>
-              </>
-            )}
-            {data?.amount && data.slot && (
-              <button type="button" className="cta" disabled>
-                {kind === 'gazebo' ? 'Забронировать беседку' : 'Записаться на баню'}
-              </button>
-            )}
-          </section>
+                  <ul>{lines(data?.terms)}</ul>
+                  {data && (
+                    <>
+                      <h3>Свободное время по МСК</h3>
+                      <div className="options">
+                        {data.times.length
+                          ? data.times.slice(0, all ? undefined : 6).map((t) => (
+                              <button
+                                key={t}
+                                aria-pressed={data.slot === t}
+                                onClick={() => {
+                                  if (data.slot !== t) {
+                                    void pick(kind, data.date, t)
+                                  }
+                                }}
+                              >
+                                {t}
+                              </button>
+                            ))
+                          : 'Свободных стартов нет'}
+                        {data.times.length > 6 && (
+                          <button onClick={() => expand(!all)}>
+                            {all ? 'Свернуть' : 'Показать всё время'}
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  )}
+                  {data?.amount && data.slot && (
+                    <button type="button" className="cta" disabled>
+                      {kind === 'gazebo' ? 'Забронировать беседку' : 'Записаться на баню'}
+                    </button>
+                  )}
+                </section>
+              )
+            })}
+          </div>
         </article>
         <article>
-          <Photo
-            src="/booking-view-e4eba6a44e444aa0/34610030.png"
-            alt="Спальня из общей карточки домиков"
-          />
+          <div className="photos">
+            <Photo name="homes" visible />
+          </div>
           <div className="options variants home-options" role="group" aria-label="Домики">
             {houses.map((h, i) => (
               <button
@@ -239,7 +305,6 @@ export function LiveReview() {
                 key={h.name}
                 aria-pressed={i === homeIndex}
                 onClick={() => {
-                  hold(window.scrollY + window.innerHeight)
                   showHome(i)
                 }}
               >
@@ -250,7 +315,7 @@ export function LiveReview() {
           <section aria-live="polite">
             <h2>{home.name}</h2>
             <strong>{home.features.join(' · ')}</strong>
-            <ul>{lines(data?.houseTerms)}</ul>
+            <ul>{lines(context?.houseTerms)}</ul>
             {fields}
           </section>
         </article>

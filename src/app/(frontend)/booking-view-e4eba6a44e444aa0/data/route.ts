@@ -1,4 +1,4 @@
-import { inspectLive } from '@/modules/booking/view/live'
+import { inspectDay, inspectLive } from '@/modules/booking/view/live'
 import { partner } from '@/modules/booking/view/partner'
 import { InvalidChoice } from '@/modules/booking/view/availability'
 export const dynamic = 'force-dynamic'
@@ -36,7 +36,9 @@ export async function GET(request: Request) {
       return respond(403)
     if (!allow(request.headers)) return respond(429)
     if (!process.env.YCLIENTS_PARTNER_TOKEN) return respond(503)
-    return respond(200, await inspectLive(partner, new URL(request.url).searchParams))
+    const q = new URL(request.url).searchParams
+    const inspect = q.get('kind') === 'all' ? inspectDay : inspectLive
+    return respond(200, await inspect(partner, q))
   } catch (e) {
     return respond(e instanceof InvalidChoice ? 400 : 502)
   }

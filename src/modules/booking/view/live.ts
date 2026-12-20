@@ -207,3 +207,34 @@ export async function inspectLive(
     slot: reason ? null : (slot ?? null),
   }
 }
+
+export type DayOffers = Record<Kind, Inspection | null>
+
+// Share only identical URLs within one request. No price or slot cache between visits.
+export async function inspectDay(
+  read: Read,
+  params: URLSearchParams,
+  now = Date.now(),
+): Promise<DayOffers> {
+  if (params.getAll('kind').length !== 1 || params.get('kind') !== 'all' || params.has('time'))
+    throw new InvalidChoice()
+  const pending = new Map<string, Promise<unknown>>()
+  const once: Read = <T>(path: string) => {
+    if (!pending.has(path)) pending.set(path, read(path))
+    return pending.get(path) as Promise<T>
+  }
+  const result: DayOffers = { bath: null, tub: null, gazebo: null }
+  await Promise.all(
+    variants.map(async (kind) => {
+      const q = new URLSearchParams(params)
+      q.set('kind', kind)
+      try {
+        result[kind] = await inspectLive(once, q, now)
+      } catch (e) {
+        if (e instanceof InvalidChoice) throw e
+      }
+    }),
+  )
+  if (!Object.values(result).some(Boolean)) throw Error()
+  return result
+}

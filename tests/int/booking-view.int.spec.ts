@@ -2,7 +2,7 @@
 import { vi } from 'vitest'
 import * as route from '../../src/app/(frontend)/booking-view-e4eba6a44e444aa0/data/route'
 import { describe, it, expect } from 'vitest'
-import { inspectLive } from '../../src/modules/booking/view/live'
+import { inspectDay, inspectLive } from '../../src/modules/booking/view/live'
 import type { Read } from '../../src/modules/booking/view/availability'
 const now = Date.parse('2026-12-20T09:00:00+03:00')
 function sample(date: string, changed: Record<string, unknown> = {}) {
@@ -156,4 +156,30 @@ it('exposes only GET and fails closed without a partner key or on an upstream er
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   }
+})
+
+it('deduplicates shared requests for one day, isolates missing offers, never caches across requests', async () => {
+  const date = '2026-12-31'
+  const read = vi.fn(sample(date))
+  const q = new URLSearchParams({ kind: 'all', hours: '3', date })
+  const day = await inspectDay(read as Read, q, now)
+  expect(day.bath?.amount).toBe(100)
+  expect(day.tub).toBeNull()
+  expect(day.gazebo).toBeNull()
+  const paths = read.mock.calls.map(([p]) => p)
+  expect(new Set(paths).size).toBe(paths.length)
+  expect(paths.filter((p) => p.includes('/book_times/'))).toHaveLength(3)
+  await inspectDay(read as Read, q, now)
+  expect(read.mock.calls).toHaveLength(paths.length * 2)
+  await expect(
+    inspectDay(
+      async () => {
+        throw Error()
+      },
+      q,
+      now,
+    ),
+  ).rejects.toThrow()
+  q.set('time', '13:30')
+  await expect(inspectDay(read as Read, q, now)).rejects.toThrow()
 })
